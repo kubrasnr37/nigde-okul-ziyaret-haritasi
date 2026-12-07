@@ -785,7 +785,7 @@ async function modalAction(e){
    }else if(t.closest('#saveContact')){
      await cloudWrite('school_contacts?on_conflict=school_id','POST',{school_id:code,director_name:$('editDirector').value.trim(),phone:$('editPhone').value.trim()},{'Prefer':'resolution=merge-duplicates,return=minimal'});
    }else if(t.closest('#saveCounts')){
-     await cloudWrite('schools?code=eq.'+encodeURIComponent(code),'PATCH',{student_count:studentCount,teacher_count:teacherCount},{'Prefer':'return=minimal'});
+     await cloudWrite('school_statistics?on_conflict=school_id','POST',{school_id:code,student_count:studentCount,teacher_count:teacherCount},{'Prefer':'resolution=merge-duplicates,return=minimal'});
    }else if(t.closest('#saveLocation')){
      await cloudWrite('schools?code=eq.'+encodeURIComponent(code),'PATCH',{lat,lon,location_text:$('editLocText').value.trim(),source:'Yetkili tarafından güncellendi'},{'Prefer':'return=minimal'});
      await cloudWrite('location_reviews?school_id=eq.'+encodeURIComponent(code),'DELETE',null,{'Prefer':'return=minimal'});
@@ -939,7 +939,7 @@ async function cloudWrite(path,method,body,headers={}){
  return cloudReq(path,{method,body,headers});
 }
 async function readSchoolRows(){
- return cloudReq('schools?select=code,name,district,type,gm,level,ownership,boarding,maps,location_text,lat,lon,source,position_status,spatial_status,spatial_district,student_count,teacher_count&order=code.asc');
+ return cloudReq('schools?select=code,name,district,type,gm,level,ownership,boarding,maps,location_text,lat,lon,source,position_status,spatial_status,spatial_district&order=code.asc');
 }
 function mergeVisits(rows,notes=[]){
  const mp=new Map(notes.map(n=>[String(n.visit_id),n]));
@@ -947,15 +947,17 @@ function mergeVisits(rows,notes=[]){
 }
 async function reloadCloudData(){
  if(!cloud.enabled)return;
- const [s,v,reviews]=await Promise.all([
+ const [s,v,reviews,statistics]=await Promise.all([
    readSchoolRows(),
    cloudReq('visits?select=id,school_id,visit_date,created_at,academic_year,visit_type,participants&order=visit_date.desc,created_at.desc'),
-   cloudReq('location_reviews?select=school_id,latitude,longitude,verified_at')
+   cloudReq('location_reviews?select=school_id,latitude,longitude,verified_at'),
+   cloudReq('school_statistics?select=school_id,student_count,teacher_count,classroom_count')
  ]);
  if(!Array.isArray(s)||!s.length)throw Error('Kurum tablosunda kayıt bulunamadı. Önce 340 kurumun SQL yüklemesini yapın.');
+ const statsByCode=new Map(statistics.map(r=>[String(r.school_id),r]));
  const translated=s.map(r=>({code:r.code,name:r.name,district:r.district,type:r.type,gm:r.gm,level:r.level,ownership:r.ownership,boarding:r.boarding,maps:r.maps,
    locationText:r.location_text,lat:r.lat,lon:r.lon,source:r.source,positionStatus:r.position_status,spatialStatus:r.spatial_status,spatialDistrict:r.spatial_district,
-   director:'',phone:'',studentCount:r.student_count,teacherCount:r.teacher_count}));
+   director:'',phone:'',studentCount:statsByCode.get(String(r.code))?.student_count,teacherCount:statsByCode.get(String(r.code))?.teacher_count}));
  BASE.splice(0,BASE.length,...translated);
  db.coords={};db.contacts={};db.locReviews={};db.counts={};
  for(const rv of reviews)db.locReviews[rv.school_id]={lat:rv.latitude,lon:rv.longitude,verifiedAt:rv.verified_at};
