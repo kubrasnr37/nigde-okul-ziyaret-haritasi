@@ -954,12 +954,16 @@ async function reloadCloudData(){
    cloudReq('school_statistics?select=school_id,student_count,teacher_count,classroom_count')
  ]);
  if(!Array.isArray(s)||!s.length)throw Error('Kurum tablosunda kayıt bulunamadı. Önce 340 kurumun SQL yüklemesini yapın.');
- const statsByCode=new Map(statistics.map(r=>[String(r.school_id),r]));
+ const normalizeSchoolCode=v=>String(v??'').trim();
+ const statsByCode=new Map(statistics.map(r=>[normalizeSchoolCode(r.school_id),r]));
+ const readCount=v=>{const n=validCount(v);return Number.isInteger(n)?n:null;};
  const translated=s.map(r=>({code:r.code,name:r.name,district:r.district,type:r.type,gm:r.gm,level:r.level,ownership:r.ownership,boarding:r.boarding,maps:r.maps,
    locationText:r.location_text,lat:r.lat,lon:r.lon,source:r.source,positionStatus:r.position_status,spatialStatus:r.spatial_status,spatialDistrict:r.spatial_district,
-   director:'',phone:'',studentCount:statsByCode.get(String(r.code))?.student_count,teacherCount:statsByCode.get(String(r.code))?.teacher_count}));
+   director:'',phone:'',studentCount:readCount(statsByCode.get(normalizeSchoolCode(r.code))?.student_count),teacherCount:readCount(statsByCode.get(normalizeSchoolCode(r.code))?.teacher_count)}));
  BASE.splice(0,BASE.length,...translated);
  db.coords={};db.contacts={};db.locReviews={};db.counts={};
+ for(const r of translated)db.counts[r.code]={studentCount:r.studentCount,teacherCount:r.teacherCount};
+ console.info('İZ istatistik kontrolü',{gelen:statistics.length,eslesen:translated.filter(r=>statsByCode.has(normalizeSchoolCode(r.code))).length,ogrenciVerisi:translated.filter(r=>Number.isInteger(r.studentCount)).length});
  for(const rv of reviews)db.locReviews[rv.school_id]={lat:rv.latitude,lon:rv.longitude,verifiedAt:rv.verified_at};
  let notes=[];
  if(isManager()){
