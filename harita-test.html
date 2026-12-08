@@ -343,9 +343,11 @@ body.superadmin-map-tools #roadStyle{display:inline-block!important}
       <form id="loginForm" autocomplete="on">
         <div class="field"><label for="loginEmail">E-posta</label><input type="email" autocomplete="username" id="loginEmail" required placeholder="yonetici@ornek.gov.tr"></div>
         <div class="field"><label for="loginPassword">Şifre</label><div style="position:relative"><input type="password" autocomplete="current-password" id="loginPassword" required style="width:100%;padding-right:82px"><button type="button" id="loginShowPassword" aria-controls="loginPassword" aria-pressed="false" style="position:absolute;right:7px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#24517c;font-size:12px;font-weight:600;padding:6px">Göster</button></div></div>
-        <label for="loginRemember" style="display:flex;align-items:center;gap:8px;margin:4px 0 14px;color:#435b73;font-size:13px;cursor:pointer"><input type="checkbox" id="loginRemember" style="width:16px;height:16px;accent-color:#24517c;margin:0"> Beni hatırla</label>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">        <label for="loginRemember" style="display:flex;align-items:center;gap:8px;margin:4px 0 14px;color:#435b73;font-size:13px;cursor:pointer"><input type="checkbox" id="loginRemember" style="width:16px;height:16px;accent-color:#24517c;margin:0"> Beni hatırla</label><button type="button" id="forgotPassword" style="border:0;background:transparent;color:#24517c;text-decoration:underline">Şifremi unuttum</button></div>
         <button id="loginSubmit" class="btnprimary" type="submit" style="width:100%">Giriş yap</button>
       </form>
+      <form id="resetRequest" hidden><p>Yönetici hesabınıza ait e-posta adresini girin.</p><div class="field"><label for="resetEmail">E-posta</label><input id="resetEmail" type="email" autocomplete="email" required></div><button class="btnprimary" style="width:100%">Yenileme bağlantısı gönder</button><button type="button" id="resetBack" style="margin-top:12px">Girişe dön</button></form>
+      <form id="resetNew" hidden><p>En az 8 karakterli yeni şifrenizi belirleyin.</p><div class="field"><label for="newPassword">Yeni şifre</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></div><div class="field"><label for="newPasswordAgain">Yeni şifre tekrar</label><input id="newPasswordAgain" type="password" autocomplete="new-password" minlength="8" required></div><button class="btnprimary" style="width:100%">Şifremi güncelle</button></form>
       <div class="hint" id="loginMessage" style="margin-top:12px">Hesaplar yalnızca yetkili sistem yöneticisi tarafından oluşturulur. Herkese açık kayıt yoktur.</div>
     </div>
   </div>
@@ -1042,12 +1044,12 @@ async function authLogout(){
 function setLoginPasswordVisible(visible){$('loginPassword').type=visible?'text':'password';$('loginShowPassword').textContent=visible?'Gizle':'Göster';$('loginShowPassword').setAttribute('aria-pressed',String(visible));}
 $('loginShowPassword').addEventListener('click',()=>setLoginPasswordVisible($('loginPassword').type==='password'));
 $('loginRemember').addEventListener('change',()=>{if(!$('loginRemember').checked){try{localStorage.removeItem('iz_remembered_email')}catch(e){}}});
-function showLogin(){$('loginMessage').textContent=cloud.enabled?'Hesaplar yalnızca sistem yöneticisi tarafından tanımlanır.':'Bu bir giriş ekranı önizlemesidir. Gerçek giriş için merkezi veritabanı kurulmalıdır.';$('loginSubmit').disabled=!cloud.enabled;$('loginForm').reset();setLoginPasswordVisible(false);try{const email=localStorage.getItem('iz_remembered_email');if(email){$('loginEmail').value=email;$('loginRemember').checked=true;}}catch(e){}$('loginShade').classList.add('open');$('loginEmail').focus()}
+function showLogin(){if(recoveryToken){resetMode('new');$('loginShade').classList.add('open');return;}resetMode("login");$('loginMessage').textContent=cloud.enabled?'Hesaplar yalnızca sistem yöneticisi tarafından tanımlanır.':'Bu bir giriş ekranı önizlemesidir. Gerçek giriş için merkezi veritabanı kurulmalıdır.';$('loginSubmit').disabled=!cloud.enabled;$('loginForm').reset();setLoginPasswordVisible(false);try{const email=localStorage.getItem('iz_remembered_email');if(email){$('loginEmail').value=email;$('loginRemember').checked=true;}}catch(e){}$('loginShade').classList.add('open');$('loginEmail').focus()}
 $('loginBtn').addEventListener('click',()=>{if(localDemo())return showToast('Yerel test açıktır; gerçek yönetici girişi değildir.');if(isManager())authLogout().catch(e=>showToast('Çıkış yapılamadı: '+e.message));else showLogin()});
  $('demoMode').addEventListener('change',()=>{if(cloud.enabled){$('demoMode').checked=false;return;}updateAuthUI();render();showCloudStatus($('demoMode').checked?'⚠ Yerel deneme modu: değişiklikler yalnızca bu tarayıcıda tutulur. Gerçek yönetici doğrulaması ve ortak veri kaydı değildir.':'Harita önizlemesi: yönetici girişi ve merkezi kayıt henüz bağlı değil.','');});
 $('loginClose').addEventListener('click',()=>$('loginShade').classList.remove('open'));
 $('refreshBtn').addEventListener('click',async()=>{try{await reloadCloudData();showCloudStatus('Veriler merkezî sistemden yenilendi.','ok');showToast('Veriler güncellendi.')}catch(e){showToast('Yenileme başarısız: '+e.message)}});
-$('loginShade').addEventListener('click',e=>{if(e.target===$('loginShade'))$('loginShade').classList.remove('open')});
+$('loginShade').addEventListener('click',e=>{if(e.target===$('loginShade')&&!recoveryToken)$('loginShade').classList.remove('open')});
 $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();const b=$('loginSubmit');b.disabled=true;
  $('loginMessage').textContent='Giriş kontrol ediliyor…';
@@ -1061,7 +1063,44 @@ $('loginForm').addEventListener('submit',async e=>{
  }catch(err){$('loginMessage').textContent='Giriş başarısız: '+err.message;}
  finally{b.disabled=false}
 });
+// Password recovery uses the existing Supabase REST authentication, not a second SDK.
+let recoveryToken=null;
+const recoveryRedirect='https://kubrasnr37.github.io/nigde-okul-ziyaret-haritasi/harita-test.html';
+function resetMode(mode){
+ $('loginForm').hidden=mode!=='login';$('resetRequest').hidden=mode!=='request';$('resetNew').hidden=mode!=='new';
+ $('loginTitle').textContent=mode==='login'?'Yönetici girişi':mode==='request'?'Şifremi unuttum':'Yeni şifre belirle';
+ $('loginMessage').textContent='';$('loginClose').hidden=mode==='new';
+}
+$('forgotPassword').addEventListener('click',()=>{if(!cloud.enabled)return;const email=$('loginEmail').value;resetMode('request');$('resetEmail').value=email;});
+$('resetBack').addEventListener('click',showLogin);
+$('resetRequest').addEventListener('submit',async e=>{
+ e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;
+ try{const r=await fetch(ONLINE_CONFIG.url.replace(/\/$/,'')+'/auth/v1/recover?redirect_to='+encodeURIComponent(recoveryRedirect),{method:'POST',headers:{apikey:ONLINE_CONFIG.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email:$('resetEmail').value.trim()})});
+ $('loginMessage').textContent=r.status===429?'Çok fazla istek gönderildi. Lütfen daha sonra tekrar deneyin.':r.status>=500?'E-posta hizmetine şu anda ulaşılamıyor. Daha sonra tekrar deneyin.':'Adres sistemde kayıtlıysa şifre yenileme bağlantısı gönderilecektir. Gelen kutunuzu ve spam klasörünü kontrol edin.';
+ }catch(e){$('loginMessage').textContent='Bağlantı kurulamadı. Lütfen tekrar deneyin.';}finally{b.disabled=false;}
+});
+function beginRecovery(){
+ const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search);
+ if(h.get('type')!=='recovery'&&!h.has('error')&&!q.has('error'))return false;
+ recoveryToken=h.get('type')==='recovery'?h.get('access_token'):null;
+ history.replaceState(null,'',location.pathname);cacheSession(null);cloud.role=null;
+ if(recoveryToken){resetMode('new');$('loginShade').classList.add('open');}
+ else{showLogin();$('loginMessage').textContent='Yenileme bağlantısı geçersiz veya süresi dolmuş. Yeni bağlantı isteyin.';}
+ return true;
+}
+$('resetNew').addEventListener('submit',async e=>{
+ e.preventDefault();const p=$('newPassword').value,b=e.currentTarget.querySelector('button');
+ if(!recoveryToken)return;if(p.length<8||p!==$('newPasswordAgain').value){$('loginMessage').textContent='Şifreler aynı ve en az 8 karakter olmalıdır.';return;}
+ b.disabled=true;
+ try{const headers={apikey:ONLINE_CONFIG.anonKey,Authorization:'Bearer '+recoveryToken,'Content-Type':'application/json'};
+ const r=await fetch(ONLINE_CONFIG.url.replace(/\/$/,'')+'/auth/v1/user',{method:'PUT',headers,body:JSON.stringify({password:p})});
+ if(!r.ok){$('loginMessage').textContent=r.status===401||r.status===403?'Bağlantının süresi dolmuş olabilir. Yeni bağlantı isteyin.':'Şifre güncellenemedi. Farklı bir güçlü şifre deneyin.';if(r.status===401||r.status===403){recoveryToken=null;resetMode('request');$('loginMessage').textContent='Yeni bağlantı isteyin.';}return;}
+ try{await fetch(ONLINE_CONFIG.url.replace(/\/$/,'')+'/auth/v1/logout?scope=local',{method:'POST',headers});}catch(e){}
+ recoveryToken=null;cacheSession(null);e.target.reset();showLogin();$('loginMessage').textContent='Şifreniz güncellendi. Yeni şifrenizle giriş yapabilirsiniz.';
+ }catch(e){$('loginMessage').textContent='Bağlantı hatası. Lütfen tekrar deneyin.';}finally{b.disabled=false;}
+});
 async function startupCloud(){
+ const recovering=beginRecovery();
  updateAuthUI();
  if(!cloud.enabled){loadLocalDemo();updateAuthUI();render();showCloudStatus('Kurulum önizlemesi: 340 kurum, gerçek ilçe sınırları ve sayısal alanlar görüntülenebilir. Yerel deneme modunda yapılan kayıtlar sadece bu tarayıcıda saklanır.');return;}
  cloud.dataReady=false;render();
@@ -1069,7 +1108,7 @@ async function startupCloud(){
  try{
    let previous=null;
    try{previous=JSON.parse(sessionStorage.getItem('nigde-v9-ses')||'null')}catch(e){}
-   if(previous?.refresh_token){cacheSession(previous);try{await refreshSession();await getRole();if(!isManager()){cacheSession(null);cloud.role=null}}catch(e){cacheSession(null);cloud.role=null}}
+   if(!recovering&&previous?.refresh_token){cacheSession(previous);try{await refreshSession();await getRole();if(!isManager()){cacheSession(null);cloud.role=null}}catch(e){cacheSession(null);cloud.role=null}}
    updateAuthUI();await reloadCloudData();if(streetMap)refreshStreetDistricts();else fitMap();
    showCloudStatus('Merkezî veritabanına bağlandı. Ziyaret tarihleri ve türleri görüntülenir; özel açıklamalar yalnızca yetkili yöneticilere açıktır.','ok');
  }catch(err){
