@@ -659,9 +659,23 @@ function loadBoundaries(){cycleBasemap()}
 const PARTICIPANT_OPTIONS=['Vali','Belediye Başkanı','Cumhuriyet Başsavcısı','Rektör','Vali Yardımcısı','İlçe Kaymakamı','İl Emniyet Müdürü','İl Jandarma Komutanı','İlçe/Belde Belediye Başkanı','Diğer'];
 const CODE_AL='23456789CFGHJMPQRVWX',STEPS=[20,1,.05,.0025,.000125];
 function decodePlus(str,district){let match=String(str).toUpperCase().match(/(^|[^A-Z0-9])([23456789CFGHJMPQRVWX]{4}\+[23456789CFGHJMPQRVWX]{2})(?![A-Z0-9])/);if(!match)return null;let code=match[2].replace('+',''),anchor=ANCHORS[district],x=anchor[0]+90,y=anchor[1]+180,prefix='';for(let s of STEPS.slice(0,2)){let a=Math.floor(x/s),b=Math.floor(y/s);prefix+=CODE_AL[a]+CODE_AL[b];x-=a*s;y-=b*s;}code=prefix+code;let lat=-90,lon=-180;for(let i=0;i<STEPS.length;i++){lat+=CODE_AL.indexOf(code[2*i])*STEPS[i];lon+=CODE_AL.indexOf(code[2*i+1])*STEPS[i]}lat+=.000125/2;lon+=.000125/2;while(lat-anchor[0]>.5)lat-=1;while(anchor[0]-lat>.5)lat+=1;while(lon-anchor[1]>.5)lon-=1;while(anchor[1]-lon>.5)lon+=1;return [Number(lat.toFixed(7)),Number(lon.toFixed(7))]}
+let boardingRows=new Map();
+const boardingFields=[['male_capacity','Erkek kapasitesi'],['female_capacity','Kız kapasitesi'],['male_free','Parasız erkek'],['female_free','Parasız kız'],['male_paid','Paralı erkek'],['female_paid','Paralı kız']];
+function boardingCard(r,admin){
+ if(String(r.boarding)!=='1')return '';
+ const b=boardingRows.get(String(r.code));
+ let h='<div class="modsection iz-boarding"><h3>Pansiyon bilgileri</h3>';
+ if(!admin||!isManager())return h+'<div class="hint">Pansiyonlu kurum'+(r.boardingType?' · '+esc(r.boardingType):'')+'</div></div>';
+ if(b){const m=b.male_free+b.male_paid,f=b.female_free+b.female_paid,c=b.male_capacity+b.female_capacity,t=m+f;
+ const pct=(n,d)=>d? (100*n/d).toLocaleString('tr-TR',{maximumFractionDigits:1})+'%':'—';
+ const bar=(label,n,d,color)=>'<div style="margin:9px 0"><b>'+label+'</b> · '+numDisplay(n)+' / '+numDisplay(d)+' · '+pct(n,d)+'<div style="height:7px;background:#e6edf4;border-radius:5px;overflow:hidden;margin-top:5px"><div style="height:100%;background:'+color+';width:'+Math.min(100,d?100*n/d:0)+'%"></div></div></div>';
+ h+='<div class="hint">Pansiyon türü: '+esc(r.boardingType||'Belirtilmedi')+'</div><div class="iz-stat-grid">'+[['Kapasite',c],['Yatılı öğrenci',t],[c>=t?'Boş kapasite':'Kapasite aşımı',Math.abs(c-t)]].map(([l,n])=>'<div class="iz-stat"><b>'+numDisplay(n)+'</b><span>'+l+'</span></div>').join('')+'</div>'+bar('Genel doluluk',t,c,'#24517c')+(b.female_capacity||f?bar('Kız öğrenci',f,b.female_capacity,'#ad6885'):'')+(b.male_capacity||m?bar('Erkek öğrenci',m,b.male_capacity,'#24517c'):'')+'<table style="width:100%;text-align:center"><thead><tr><th>Yatılı</th><th>Kız</th><th>Erkek</th><th>Toplam</th></tr></thead><tbody>'+[['Parasız',b.female_free,b.male_free],['Paralı',b.female_paid,b.male_paid],['Toplam',f,m]].map(([l,x,y])=>'<tr><td>'+l+'</td><td>'+x+'</td><td>'+y+'</td><td>'+(x+y)+'</td></tr>').join('')+'</tbody></table><div class="hint">Veri tarihi: '+esc(b.data_date)+'</div>';
+ }else h+='<div class="hint">Pansiyon verisi girilmedi.</div>';
+ return h+'<details class="iz-edit"><summary>Pansiyon bilgilerini güncelle</summary><div class="editgrid" style="margin-top:12px">'+boardingFields.map(([k,l])=>'<label>'+l+'<input type="number" min="0" max="1000000" step="1" id="board_'+k+'" value="'+(b?.[k]??'')+'"></label>').join('')+'<label>Veri tarihi<input type="date" id="board_date" value="'+esc(b?.data_date||new Date().toISOString().slice(0,10))+'"></label></div><button class="btnprimary" id="saveBoarding" style="margin-top:10px">Pansiyon bilgilerini kaydet</button></details></div>';
+}
 function openModal(code){let orig=BASE.find(x=>x.code===String(code));if(!orig)return;selectedCode=String(code);let r=info(orig),admin=$('admin').checked;let allVisits=(db.visits[r.code]||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));$('mTitle').textContent=r.name;$('mSubtitle').textContent=r.district+' · '+r.type+' · Kurum Kodu '+r.code;
 let body=(canEditLocations()?'<div class="warning"><b>Konum kontrolü:</b> '+esc(locationLabel(r))+' — İlçeyle uyumlu olması köy, belde veya mahallenin doğrulandığı anlamına gelmez.'+'</div>':'')+'<dl class="kv"><dt>Genel Müdürlük</dt><dd>'+esc(r.gm)+'</dd><dt>Kademe / statü</dt><dd>'+esc(r.level)+' · '+esc(r.ownership)+'</dd><dt>Kurum müdürü</dt><dd>'+esc(r.director||'Bilgi girilmedi')+'</dd><dt>İletişim numarası</dt><dd>'+(admin?esc(r.phone||'Bilgi girilmedi'):'Yalnızca yetkili yöneticiler')+'</dd><dt>Harita konumu</dt><dd>'+(isLocated(r)?Number(r.lat).toFixed(7)+', '+Number(r.lon).toFixed(7):'<span style="color:#ab791e">Konum doğrulanmadı</span>')+'</dd><dt>Plus Code / adres</dt><dd>'+esc(r.locationText||'—')+'</dd><dt>Konum kaynağı</dt><dd>'+esc(r.source||'—')+'</dd></dl>';
-if(admin&&isManager())body+='<div class="iz-stat-grid">'+[['Öğrenci',r.studentCount],['Öğretmen',r.teacherCount],['Derslik',r.classroomCount]].map(([label,value])=>'<div class="iz-stat"><b>'+numDisplay(value)+'</b><span>'+label+'</span></div>').join('')+'</div>';body+='<div class="modsection"><h3>Kurum tarihçesi</h3><div class="iz-history">'+esc(r.history||'Henüz tarihçe bilgisi girilmedi.')+'</div></div>';
+if(admin&&isManager())body+='<div class="iz-stat-grid">'+[['Öğrenci',r.studentCount],['Öğretmen',r.teacherCount],['Derslik',r.classroomCount]].map(([label,value])=>'<div class="iz-stat"><b>'+numDisplay(value)+'</b><span>'+label+'</span></div>').join('')+'</div>';body+=boardingCard(r,admin);body+='<div class="modsection"><h3>Kurum tarihçesi</h3><div class="iz-history">'+esc(r.history||'Henüz tarihçe bilgisi girilmedi.')+'</div></div>';
 if(admin&&isManager())body+='<details class="iz-edit"><summary>Kurum bilgilerini güncelle</summary><div class="editgrid" style="margin-top:12px">'+[['Öğrenci sayısı','editStudentCount',r.studentCount],['Öğretmen sayısı','editTeacherCount',r.teacherCount],['Derslik sayısı','editClassroomCount',r.classroomCount]].map(([label,id,value])=>'<label>'+label+'<input type="number" id="'+id+'" min="0" max="1000000" step="1" value="'+(value??'')+'"></label>').join('')+'<label>Müdür adı soyadı<input id="editDirector" value="'+esc(r.director||'')+'"></label><label>Telefon numarası<input id="editPhone" value="'+esc(r.phone||'')+'"></label><label class="span2">Kurum tarihçesi<textarea id="editHistory" rows="6" maxlength="10000">'+esc(r.history||'')+'</textarea></label></div><div class="hint">Boş sayı alanı bilgi yok, 0 gerçek sıfır anlamına gelir. Tarihçe herkese açıktır; kişisel bilgi yazmayın.</div><button id="saveCounts" class="btnprimary" style="margin-top:10px">Kurum bilgilerini kaydet</button></details>';
 body+='<div style="margin:12px 0"><button type="button" class="btnoutline" id="schoolPdfBtn">↓ Kurum PDF raporu</button></div>';
 body+='<div class="maplink"><a href="'+esc((r.locationText||'').startsWith('https://maps.')?r.locationText:(r.maps||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.name+' '+r.district+' Niğde'))))+'" target="_blank" rel="noopener noreferrer">Google Maps\'te kurumu ara ↗</a></div>';
@@ -719,7 +733,7 @@ async function modalAction(e){
    if(!cc)return showToast('Geçerli bir kısa Plus Code bulunamadı.');
    $('editLat').value=cc[0];$('editLon').value=cc[1];showToast('Koordinatlar hesaplandı; kontrol edip kaydet.');return;
  }
- const target=t.closest('#confirmLocation,#addVisit,#saveContact,#saveCounts,#saveLocation,[data-del]');
+ const target=t.closest('#confirmLocation,#addVisit,#saveContact,#saveCounts,#saveBoarding,#saveLocation,[data-del]');
  if(!target)return;
  if(!isManager())return showToast('Yönetici girişi veya yerel deneme modu gerekli.');
  if(t.closest('#confirmLocation,#saveLocation')&&!requireLocationAdmin())return;
@@ -747,6 +761,15 @@ async function modalAction(e){
      let a=$('editLat').value.trim().replace(',','.'),b=$('editLon').value.trim().replace(',','.');
      has=!!(a&&b);lat=has?Number(a):null;lon=has?Number(b):null;
      if(has&&(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<36||lat>39||lon<33||lon>36))throw Error('Niğde çevresinde geçerli bir koordinat girin.');
+   }
+   if(t.closest('#saveBoarding')){
+     if(isLocal)throw Error('Pansiyon kaydı için merkezî bağlantı gerekli.');
+     if(String(BASE.find(x=>x.code===code)?.boarding)!=='1')throw Error('Pansiyonlu kurum gerekli.');
+     const payload={school_id:code,data_date:$('board_date').value,updated_at:new Date().toISOString()};
+     if(!/^\d{4}-\d{2}-\d{2}$/.test(payload.data_date))throw Error('Veri tarihi gerekli.');
+     for(const [k] of boardingFields){const n=validCount($('board_'+k).value);if(!Number.isInteger(n)||n<0)throw Error('Tüm sayı alanları negatif olmayan tam sayı olmalı.');payload[k]=n;}
+     await cloudWrite('school_boarding?on_conflict=school_id','POST',payload,{'Prefer':'resolution=merge-duplicates,return=minimal'});
+     await reloadCloudData();openModal(code);showToast('Pansiyon bilgileri kaydedildi.');return;
    }
    if(isLocal){
      if(t.closest('#confirmLocation')){
@@ -958,17 +981,22 @@ function mergeVisits(rows,notes=[]){
 }
 async function reloadCloudData(){
  if(!cloud.enabled)return;
- const [s,v,reviews,statistics]=await Promise.all([
+ const manager=isManager();
+ const [s,v,reviews,statistics,boardingData]=await Promise.all([
    readSchoolRows(),
    cloudReq('visits?select=id,school_id,visit_date,created_at,academic_year,visit_type,participants&order=visit_date.desc,created_at.desc'),
    cloudReq('location_reviews?select=school_id,latitude,longitude,verified_at'),
-   cloudReq(isManager()?'school_statistics?select=school_id,student_count,teacher_count,classroom_count,history':'school_public_history?select=school_id,history')
+   cloudReq(isManager()?'school_statistics?select=school_id,student_count,teacher_count,classroom_count,history':'school_public_history?select=school_id,history'),
+   cloudReq(manager?'school_boarding?select=school_id,male_capacity,female_capacity,male_free,female_free,male_paid,female_paid,data_date':'school_public_boarding?select=school_id,boarding_type')
  ]);
+ if(manager!==isManager())return;
+ boardingRows=new Map(manager?boardingData.map(b=>[String(b.school_id),b]):[]);
+ const boardingTypes=new Map(boardingData.map(b=>[String(b.school_id),manager?(b.male_capacity&&b.female_capacity?'Kız ve erkek':b.female_capacity?'Kız':b.male_capacity?'Erkek':'Belirtilmedi'):b.boarding_type]));
  if(!Array.isArray(s)||!s.length)throw Error('Kurum tablosunda kayıt bulunamadı. Önce 340 kurumun SQL yüklemesini yapın.');
  const normalizeSchoolCode=v=>String(v??'').trim();
  const statsByCode=new Map(statistics.map(r=>[normalizeSchoolCode(r.school_id),r]));
  const readCount=v=>{const n=validCount(v);return Number.isInteger(n)?n:null;};
- const translated=s.map(r=>({code:r.code,name:r.name,district:r.district,type:r.type,gm:r.gm,level:r.level,ownership:r.ownership,boarding:r.boarding,maps:r.maps,
+ const translated=s.map(r=>({code:r.code,name:r.name,district:r.district,type:r.type,gm:r.gm,level:r.level,ownership:r.ownership,boarding:r.boarding,boardingType:boardingTypes.get(String(r.code)),maps:r.maps,
    locationText:r.location_text,lat:r.lat,lon:r.lon,source:r.source,positionStatus:r.position_status,spatialStatus:r.spatial_status,spatialDistrict:r.spatial_district,
    director:'',phone:'',studentCount:readCount(statsByCode.get(normalizeSchoolCode(r.code))?.student_count),teacherCount:readCount(statsByCode.get(normalizeSchoolCode(r.code))?.teacher_count),classroomCount:readCount(statsByCode.get(normalizeSchoolCode(r.code))?.classroom_count),history:statsByCode.get(normalizeSchoolCode(r.code))?.history??null}));
  BASE.splice(0,BASE.length,...translated);
@@ -1018,7 +1046,7 @@ async function authLogout(){
    method:'POST',headers:{...apiHeaders()},body:'{}'
   });}catch(e){}
  }
- cacheSession(null);cloud.role=null;db.contacts={};updateAuthUI();
+ cacheSession(null);cloud.role=null;boardingRows.clear();db.contacts={};closeModal();updateAuthUI();
  if(cloud.enabled){await reloadCloudData();showCloudStatus('Herkese açık görüntüleme etkin. Değişiklik için yönetici girişi yapın.','ok')}
 }
 function setLoginPasswordVisible(visible){$('loginPassword').type=visible?'text':'password';$('loginShowPassword').textContent=visible?'Gizle':'Göster';$('loginShowPassword').setAttribute('aria-pressed',String(visible));}
