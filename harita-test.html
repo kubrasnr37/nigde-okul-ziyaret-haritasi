@@ -342,7 +342,8 @@ body.superadmin-map-tools #roadStyle{display:inline-block!important}
     <div class="modalcontent">
       <form id="loginForm" autocomplete="on">
         <div class="field"><label for="loginEmail">E-posta</label><input type="email" autocomplete="username" id="loginEmail" required placeholder="yonetici@ornek.gov.tr"></div>
-        <div class="field"><label for="loginPassword">Şifre</label><input type="password" autocomplete="current-password" id="loginPassword" required></div>
+        <div class="field"><label for="loginPassword">Şifre</label><div style="position:relative"><input type="password" autocomplete="current-password" id="loginPassword" required style="width:100%;padding-right:82px"><button type="button" id="loginShowPassword" aria-controls="loginPassword" aria-pressed="false" style="position:absolute;right:7px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#24517c;font-size:12px;font-weight:600;padding:6px">Göster</button></div></div>
+        <label for="loginRemember" style="display:flex;align-items:center;gap:8px;margin:4px 0 14px;color:#435b73;font-size:13px;cursor:pointer"><input type="checkbox" id="loginRemember" style="width:16px;height:16px;accent-color:#24517c;margin:0"> Beni hatırla</label>
         <button id="loginSubmit" class="btnprimary" type="submit" style="width:100%">Giriş yap</button>
       </form>
       <div class="hint" id="loginMessage" style="margin-top:12px">Hesaplar yalnızca yetkili sistem yöneticisi tarafından oluşturulur. Herkese açık kayıt yoktur.</div>
@@ -1020,7 +1021,10 @@ async function authLogout(){
  cacheSession(null);cloud.role=null;db.contacts={};updateAuthUI();
  if(cloud.enabled){await reloadCloudData();showCloudStatus('Herkese açık görüntüleme etkin. Değişiklik için yönetici girişi yapın.','ok')}
 }
-function showLogin(){$('loginMessage').textContent=cloud.enabled?'Hesaplar yalnızca sistem yöneticisi tarafından tanımlanır.':'Bu bir giriş ekranı önizlemesidir. Gerçek giriş için merkezi veritabanı kurulmalıdır.';$('loginSubmit').disabled=!cloud.enabled;$('loginForm').reset();$('loginShade').classList.add('open');$('loginEmail').focus()}
+function setLoginPasswordVisible(visible){$('loginPassword').type=visible?'text':'password';$('loginShowPassword').textContent=visible?'Gizle':'Göster';$('loginShowPassword').setAttribute('aria-pressed',String(visible));}
+$('loginShowPassword').addEventListener('click',()=>setLoginPasswordVisible($('loginPassword').type==='password'));
+$('loginRemember').addEventListener('change',()=>{if(!$('loginRemember').checked){try{localStorage.removeItem('iz_remembered_email')}catch(e){}}});
+function showLogin(){$('loginMessage').textContent=cloud.enabled?'Hesaplar yalnızca sistem yöneticisi tarafından tanımlanır.':'Bu bir giriş ekranı önizlemesidir. Gerçek giriş için merkezi veritabanı kurulmalıdır.';$('loginSubmit').disabled=!cloud.enabled;$('loginForm').reset();setLoginPasswordVisible(false);try{const email=localStorage.getItem('iz_remembered_email');if(email){$('loginEmail').value=email;$('loginRemember').checked=true;}}catch(e){}$('loginShade').classList.add('open');$('loginEmail').focus()}
 $('loginBtn').addEventListener('click',()=>{if(localDemo())return showToast('Yerel test açıktır; gerçek yönetici girişi değildir.');if(isManager())authLogout().catch(e=>showToast('Çıkış yapılamadı: '+e.message));else showLogin()});
  $('demoMode').addEventListener('change',()=>{if(cloud.enabled){$('demoMode').checked=false;return;}updateAuthUI();render();showCloudStatus($('demoMode').checked?'⚠ Yerel deneme modu: değişiklikler yalnızca bu tarayıcıda tutulur. Gerçek yönetici doğrulaması ve ortak veri kaydı değildir.':'Harita önizlemesi: yönetici girişi ve merkezi kayıt henüz bağlı değil.','');});
 $('loginClose').addEventListener('click',()=>$('loginShade').classList.remove('open'));
@@ -1030,7 +1034,10 @@ $('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();const b=$('loginSubmit');b.disabled=true;
  $('loginMessage').textContent='Giriş kontrol ediliyor…';
  try{
-  await authLogin($('loginEmail').value.trim(),$('loginPassword').value);
+  const email=$('loginEmail').value.trim(), remember=$('loginRemember').checked;
+  await authLogin(email,$('loginPassword').value);
+  try{if(remember)localStorage.setItem('iz_remembered_email',email);else localStorage.removeItem('iz_remembered_email');}catch(e){}
+  setLoginPasswordVisible(false);
   $('loginPassword').value='';$('loginShade').classList.remove('open');
   showCloudStatus('Merkezî veritabanı bağlı. Yönetici girişi doğrulandı; kayıt işlemleri etkin.','ok');showToast('Yönetici girişi başarılı.');
  }catch(err){$('loginMessage').textContent='Giriş başarısız: '+err.message;}
