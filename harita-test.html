@@ -274,6 +274,11 @@ body.superadmin-map-tools #roadStyle{display:inline-block!important}
 #modalBody .iz-inline-update.iz-edit{background:#f0f5fa;border-color:#cddce8}
 #modalBody .iz-inline-update.iz-edit>summary{background:#e4ebf2}
 #modalBody .iz-inline-update.iz-edit>summary:hover{background:#dbe5ee}
+#modalBody .iz-important-note{margin:12px 0;color:#b4232c;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;font-weight:600;line-height:1.55}
+#modalBody .iz-important-note-label{font-size:16px;font-weight:700;color:#b4232c;margin-bottom:4px}
+#modalBody .iz-important-note-value{color:#b4232c;font-size:16px}
+#modalBody .iz-important-note-value.is-empty{font-size:14px;font-weight:400;color:#9b4d53}
+#modalBody #editImportantNote{font-size:16px;color:#b4232c;line-height:1.5}
 #modalBody .visit-history-item{border-color:#cddce8}
 #modalBody .visit-history-item>summary{background:#e4ebf2}
 #modalBody .visit-history-item>summary:hover{background:#dbe5ee}
@@ -449,6 +454,7 @@ function saveLocalDemo(){try{localStorage.setItem(LOCAL_DEMO_KEY,JSON.stringify(
 function loadLocalDemo(){if(cloud.enabled)return;try{let d=JSON.parse(localStorage.getItem(LOCAL_DEMO_KEY)||'null');if(d&&typeof d==='object'){for(let k of ['visits','contacts','coords','locReviews','counts'])if(d[k]&&typeof d[k]==='object')db[k]=d[k];}}catch(e){}}
 
 let db={visits:{},contacts:{},coords:{},locReviews:{},counts:{}};
+let schoolImportantNotes=new Map();
 // Güvenli çevrimiçi sürüm: tarayıcıdaki eski demo kayıtları otomatik içe alınmaz.
 let map=null,pinLayer=null,borderLayer=null,selectedCode=null,activeMapGroups=[],fallbackMode=false;
 let tileLayer=null,onlineBasemap=true,tileErrorCount=0,tileSuccessCount=0,tileTimeout=null,providerIndex=0,tileGeneration=0;
@@ -758,10 +764,14 @@ function boardingCard(r,admin){
 }
 function openModal(code){let orig=BASE.find(x=>x.code===String(code));if(!orig)return;selectedCode=String(code);let r=info(orig),admin=$('admin').checked&&isManager();let allVisits=(db.visits[r.code]||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));$('schoolPdfBtn').hidden=false;$('mTitle').textContent=r.name;$('mSubtitle').textContent=r.district+' · Kurum Kodu '+r.code;
 let body='<details class="iz-edit iz-info-menu" open><summary>Kurum bilgileri</summary><div class="iz-menu-content"><dl class="kv"><dt>Genel Müdürlük</dt><dd>'+esc(r.gm)+'</dd><dt>Kademe / statü</dt><dd>'+esc(r.level)+' · '+esc(r.ownership)+'</dd><dt>Kurum müdürü</dt><dd>'+esc(r.director||'Bilgi girilmedi')+'</dd>'+(admin?'<dt>İletişim numarası</dt><dd>'+esc(r.phone||'Bilgi girilmedi')+'</dd>':'')+'</dl>';
+if(admin&&isManager()){
+ const important=schoolImportantNotes.get(String(r.code))||'';
+ body+='<div class="iz-important-note"><div class="iz-important-note-label">Önemli notlar</div><div id="importantNoteValue" class="iz-important-note-value'+(important?'':' is-empty')+'">'+esc(important||'Henüz önemli not girilmedi.')+'</div></div>';
+}
 body+='<div class="iz-inline-history"><div class="iz-inline-label">Kurum tarihçesi</div><div class="iz-history">'+esc(r.history||'Henüz tarihçe bilgisi girilmedi.')+'</div></div>';
 body+='<div class="maplink"><a href="'+esc('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.name+' '+r.district+' Niğde'))+'" target="_blank" rel="noopener noreferrer">Google Maps\'te kurumu ara ↗</a></div>';
 if(admin&&isManager())body+='<div class="iz-stat-grid">'+[['Öğrenci',r.studentCount],['Öğretmen',r.teacherCount],['Derslik',r.classroomCount]].map(([label,value])=>'<div class="iz-stat"><b>'+numDisplay(value)+'</b><span>'+label+'</span></div>').join('')+'</div>';
-if(admin&&isManager())body+='<details class="iz-edit iz-inline-update"><summary>Kurum bilgilerini güncelle</summary><div class="editgrid" style="margin-top:12px">'+[['Öğrenci sayısı','editStudentCount',r.studentCount],['Öğretmen sayısı','editTeacherCount',r.teacherCount],['Derslik sayısı','editClassroomCount',r.classroomCount]].map(([label,id,value])=>'<label>'+label+'<input type="number" id="'+id+'" min="0" max="1000000" step="1" value="'+(value??'')+'"></label>').join('')+'<label>Müdür adı soyadı<input id="editDirector" value="'+esc(r.director||'')+'"></label><label>Telefon numarası<input id="editPhone" value="'+esc(r.phone||'')+'"></label><label class="span2">Kurum tarihçesi<textarea id="editHistory" rows="6" maxlength="10000">'+esc(r.history||'')+'</textarea></label></div><div class="hint">Boş sayı alanı bilgi yok, 0 gerçek sıfır anlamına gelir. Tarihçe herkese açıktır; kişisel bilgi yazmayın.</div><button id="saveCounts" class="btnprimary" style="margin-top:10px">Kurum bilgilerini kaydet</button></details>';
+if(admin&&isManager())body+='<details class="iz-edit iz-inline-update"><summary>Kurum bilgilerini güncelle</summary><div class="editgrid" style="margin-top:12px">'+[['Öğrenci sayısı','editStudentCount',r.studentCount],['Öğretmen sayısı','editTeacherCount',r.teacherCount],['Derslik sayısı','editClassroomCount',r.classroomCount]].map(([label,id,value])=>'<label>'+label+'<input type="number" id="'+id+'" min="0" max="1000000" step="1" value="'+(value??'')+'"></label>').join('')+'<label>Müdür adı soyadı<input id="editDirector" value="'+esc(r.director||'')+'"></label><label>Telefon numarası<input id="editPhone" value="'+esc(r.phone||'')+'"></label><label class="span2">Kurum tarihçesi<textarea id="editHistory" rows="6" maxlength="10000">'+esc(r.history||'')+'</textarea></label></div><div class="hint">Boş sayı alanı bilgi yok, 0 gerçek sıfır anlamına gelir. Tarihçe herkese açıktır; kişisel bilgi yazmayın.</div><button id="saveCounts" class="btnprimary" style="margin-top:10px">Kurum bilgilerini kaydet</button><div style="border-top:1px solid #e8dac7;margin-top:14px;padding-top:14px"><label class="iz-important-note-label" for="editImportantNote">Önemli notlar</label><textarea id="editImportantNote" rows="4" maxlength="10000" style="box-sizing:border-box;width:100%;resize:vertical">'+esc(schoolImportantNotes.get(String(r.code))||'')+'</textarea><div class="hint">Yalnızca yöneticiler görür. Boş bırakarak kaydetmek notu kaldırır.</div><button id="saveImportantNote" type="button" class="btnprimary" style="margin-top:8px">Önemli notu kaydet</button></div></details>';
 body+='</div></details>';body+=boardingCard(r,admin);
 
 body+='<details class="iz-edit iz-visit-menu"><summary>Ziyaret</summary><div class="iz-menu-content"><div class="iz-inline-label" style="margin-bottom:8px">Ziyaret geçmişi ('+allVisits.length+')</div>'+(allVisits.length?allVisits.map(v=>{
@@ -805,6 +815,26 @@ async function updateExistingVisit(box,btn){
 }
 async function modalAction(e){
  const t=e.target;
+ const importantButton=t.closest('#saveImportantNote');
+ if(importantButton){
+   if(!isManager())return showToast('Yönetici yetkisi gerekli.');
+   const code=String(selectedCode),value=$('editImportantNote').value.trim();
+   if(value.length>10000)return showToast('Önemli not en fazla 10000 karakter olabilir.');
+   importantButton.disabled=true;
+   try{
+     if(!localDemo())await cloudWrite('school_important_notes?on_conflict=school_id','POST',
+       {school_id:code,important_note:value||null},{'Prefer':'resolution=merge-duplicates,return=minimal'});
+     if(!isManager())return;
+     schoolImportantNotes.set(code,value);
+     if(String(selectedCode)===code&&$('importantNoteValue')){
+       const el=$('importantNoteValue');el.textContent=value||'Henüz önemli not girilmedi.';
+       el.classList.toggle('is-empty',!value);
+     }
+     showToast(localDemo()?'Önemli not yerel önizlemede güncellendi.':'Önemli not kaydedildi.');
+   }catch(err){showToast('Önemli not kaydedilemedi: '+String(err.message||err).slice(0,180));}
+   finally{importantButton.disabled=false;}
+   return;
+ }
  const item=t.closest('.visit-history-item');
  if(item&&t.closest('[data-edit-visit]')){if(!isManager())return showToast('Yönetici yetkisi gerekli.');item.querySelector('.visit-edit-host').innerHTML=visitEditForm((db.visits[selectedCode]||[]).find(v=>String(v.id)===item.dataset.visitId));item.open=true;return;}
  if(item&&t.closest('[data-cancel-visit]')){item.querySelector('.visit-edit-host').innerHTML='';return;}
@@ -1089,13 +1119,17 @@ async function reloadCloudData(){
  for(const rv of reviews)db.locReviews[rv.school_id]={lat:rv.latitude,lon:rv.longitude,verifiedAt:rv.verified_at};
  let notes=[];
  if(isManager()){
-  const [contacts,privNotes]=await Promise.all([
+  const [contacts,privNotes,importantNotes]=await Promise.all([
     cloudReq('school_contacts?select=school_id,director_name,phone'),
-    cloudReq('visit_details?select=visit_id,description,event_name,visited_classes,gift_given,gift_description')
+    cloudReq('visit_details?select=visit_id,description,event_name,visited_classes,gift_given,gift_description'),
+    cloudReq('school_important_notes?select=school_id,important_note&order=school_id.asc')
   ]);
+  if(!isManager())return;
+  schoolImportantNotes=new Map(importantNotes.map(r=>[String(r.school_id),r.important_note||'']));
   for(const c of contacts)db.contacts[c.school_id]={director:c.director_name,phone:c.phone};
   notes=privNotes;
  }else{
+  schoolImportantNotes.clear();
   const contacts=await cloudReq('school_public_directors?select=school_id,director_name');
   for(const c of contacts)db.contacts[c.school_id]={director:c.director_name,phone:''};
  }
@@ -1129,7 +1163,7 @@ async function authLogout(){
    method:'POST',headers:{...apiHeaders()},body:'{}'
   });}catch(e){}
  }
- cacheSession(null);cloud.role=null;boardingRows.clear();db.contacts={};closeModal();updateAuthUI();
+ cacheSession(null);cloud.role=null;boardingRows.clear();schoolImportantNotes.clear();db.contacts={};closeModal();updateAuthUI();
  if(cloud.enabled){await reloadCloudData();showCloudStatus('Herkese açık görüntüleme etkin. Değişiklik için yönetici girişi yapın.','ok')}
 }
 function setLoginPasswordVisible(visible){$('loginPassword').type=visible?'text':'password';$('loginShowPassword').textContent=visible?'Gizle':'Göster';$('loginShowPassword').setAttribute('aria-pressed',String(visible));}
