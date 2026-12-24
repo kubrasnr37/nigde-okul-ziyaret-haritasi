@@ -857,12 +857,36 @@ function visitEditForm(v){
  const gift=v.giftGiven===true?'true':v.giftGiven===false?'false':'';
  return '<div class="visit-edit-fields"><label>Ziyaret tarihi<input type="date" data-vfield="date" value="'+esc(v.date)+'"></label><label>Ziyaret türü<select data-vfield="type">'+opt+'</select></label><label class="wide">Etkinlik adı<input data-vfield="eventName" maxlength="200" value="'+esc(v.eventName||'')+'"></label><label class="wide">Katılımcılar (virgülle ayrılmış)<textarea data-vfield="participants" rows="2">'+esc(v.participants||'')+'</textarea></label><label class="wide">Ziyaret edilen sınıflar<input data-vfield="visitedClasses" maxlength="300" value="'+esc(v.visitedClasses||'')+'"></label><label>Hediye verildi mi?<select data-vfield="giftGiven"><option value=""'+(gift===''?' selected':'')+'>Belirtilmedi</option><option value="true"'+(gift==='true'?' selected':'')+'>Evet</option><option value="false"'+(gift==='false'?' selected':'')+'>Hayır</option></select></label><label class="wide">Hediye açıklaması<input data-vfield="giftDescription" maxlength="500" value="'+esc(v.giftDescription||'')+'"></label><label class="wide">Açıklama (yalnızca yönetici)<textarea data-vfield="note" rows="3" maxlength="2000">'+esc(v.note||'')+'</textarea></label><div class="wide visit-history-actions"><button class="btnprimary" type="button" data-save-visit="'+esc(v.id)+'">Değişiklikleri kaydet</button><button class="btnoutline" type="button" data-cancel-visit>Düzenlemeyi iptal et</button></div></div>';
 }
+// Sadece kayıt amaçlı serbest metinlerin ilk harfini Türkçe kurallarla düzelt.
+const IZ_CAPITALIZE_SELECTOR='#newSchoolName, #newSchoolType, #newSchoolGm, #editDirector, #editHistory, #editImportantNote, #editProtocolProject, #newEventName, #newParticipantOther, #newClasses, #newGiftDescription, #newNote, [data-vfield="participants"], [data-vfield="eventName"], [data-vfield="visitedClasses"], [data-vfield="giftDescription"], [data-vfield="note"]';
+function izCapitalizeFirst(value){
+ const text=String(value??'');
+ const trimmed=text.trimStart();
+ // Bağlantıları, e-posta adreslerini ve numarayla başlayan metinleri değiştirme.
+ if(/^(?:[a-z][a-z0-9+.-]*:\/\/|www\.|mailto:|[^\s@]+@[^\s@]+|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:[/:?#]|\s|$))/i.test(trimmed))return text;
+ return text.replace(/^(\s*)(\p{L})/u,(_,space,letter)=>space+letter.toLocaleUpperCase('tr-TR'));
+}
+function izNormalizeTextField(el){
+ if(!el||!el.matches?.(IZ_CAPITALIZE_SELECTOR)||el.readOnly||el.disabled)return;
+ const normalized=izCapitalizeFirst(el.value);
+ if(normalized!==el.value)el.value=normalized;
+}
+function izTextValue(id){
+ const el=$(id);
+ izNormalizeTextField(el);
+ return el.value.trim();
+}
+document.addEventListener('change',e=>izNormalizeTextField(e.target),true);
 async function updateExistingVisit(box,btn){
  if(!isManager())return showToast('Ziyaret düzenleme yalnızca yöneticilere açıktır.');
  const id=box.dataset.visitId,code=selectedCode;
  const v=(db.visits[code]||[]).find(x=>String(x.id)===String(id));
  if(!v)return showToast('Ziyaret kaydı bulunamadı.');
- const field=k=>box.querySelector('[data-vfield="'+k+'"]')?.value??'';
+ const field=k=>{
+  const el=box.querySelector('[data-vfield="'+k+'"]');
+  izNormalizeTextField(el);
+  return el?.value??'';
+ };
  const date=field('date'),type=field('type');
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!yearOf(date))return showToast('Geçerli ziyaret tarihi girin.');
  if(!VISIT_TYPES.includes(type))return showToast('Geçerli ziyaret türü seçin.');
@@ -888,7 +912,7 @@ async function modalAction(e){
  const protocolButton=t.closest('#saveProtocolProject');
  if(protocolButton){
    if(!isManager())return showToast('Yönetici yetkisi gerekli.');
-   const code=String(selectedCode),value=$('editProtocolProject').value.trim();
+   const code=String(selectedCode),value=izTextValue('editProtocolProject');
    if(value.length>10000)return showToast('Protokol / proje bilgisi en fazla 10000 karakter olabilir.');
    protocolButton.disabled=true;
    try{
@@ -905,7 +929,7 @@ async function modalAction(e){
  const importantButton=t.closest('#saveImportantNote');
  if(importantButton){
    if(!isManager())return showToast('Yönetici yetkisi gerekli.');
-   const code=String(selectedCode),value=$('editImportantNote').value.trim();
+   const code=String(selectedCode),value=izTextValue('editImportantNote');
    if(value.length>10000)return showToast('Önemli not en fazla 10000 karakter olabilir.');
    importantButton.disabled=true;
    try{
@@ -944,16 +968,16 @@ async function modalAction(e){
    const isLocal=localDemo();
    let date,note,visitType,participants,eventName,visitedClasses,giftGiven,giftDescription,studentCount,teacherCount,classroomCount,history,lat,lon,has;
    if(t.closest('#addVisit')){
-     date=$('newDate').value;note=$('newNote').value.trim();visitType=$('newType').value;
-     participants=[...document.querySelectorAll('.newParticipant:checked')].map(x=>x.value);if(participants.includes('Diğer')&&$('newParticipantOther').value.trim()){participants=participants.filter(x=>x!=='Diğer');participants.push('Diğer: '+$('newParticipantOther').value.trim());}participants=participants.join(', ');
-     eventName=$('newEventName').value.trim();visitedClasses=$('newClasses').value.trim();giftGiven=$('newGift').value===''?null:$('newGift').value==='true';giftDescription=$('newGiftDescription').value.trim();
+     date=$('newDate').value;note=izTextValue('newNote');visitType=$('newType').value;
+     participants=[...document.querySelectorAll('.newParticipant:checked')].map(x=>x.value);if(participants.includes('Diğer')&&izTextValue('newParticipantOther')){participants=participants.filter(x=>x!=='Diğer');participants.push('Diğer: '+izTextValue('newParticipantOther'));}participants=participants.join(', ');
+     eventName=izTextValue('newEventName');visitedClasses=izTextValue('newClasses');giftGiven=$('newGift').value===''?null:$('newGift').value==='true';giftDescription=izTextValue('newGiftDescription');
      if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!yearOf(date))throw Error('Geçerli ziyaret tarihi seçin.');
      if(!VISIT_TYPES.includes(visitType))throw Error('Lütfen ziyaret türünü seçin.');
    }
    if(t.closest('#saveCounts')){
      studentCount=validCount($('editStudentCount').value);
      teacherCount=validCount($('editTeacherCount').value);
-     classroomCount=validCount($('editClassroomCount').value);history=$('editHistory').value.trim()||null;
+     classroomCount=validCount($('editClassroomCount').value);history=izTextValue('editHistory')||null;
      if([studentCount,teacherCount,classroomCount].some(Number.isNaN))throw Error('Sayılar negatif olmayan tam sayı olmalı.');
      if(history&&history.length>10000)throw Error('Tarihçe en fazla 10000 karakter olabilir.');
    }
@@ -969,9 +993,9 @@ async function modalAction(e){
      }else if(t.closest('#addVisit')){
        (db.visits[code]??=[]).push({id:'demo-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),date,createdAt:new Date().toISOString(),type:visitType,note,participants,eventName,visitedClasses,giftGiven,giftDescription});
      }else if(t.closest('#saveContact')){
-       db.contacts[code]={director:$('editDirector').value.trim(),phone:$('editPhone').value.trim()};
+       db.contacts[code]={director:izTextValue('editDirector'),phone:$('editPhone').value.trim()};
      }else if(t.closest('#saveCounts')){
-       db.counts[code]={studentCount,teacherCount,classroomCount,history};db.contacts[code]={director:$('editDirector').value.trim(),phone:$('editPhone').value.trim()};
+       db.counts[code]={studentCount,teacherCount,classroomCount,history};db.contacts[code]={director:izTextValue('editDirector'),phone:$('editPhone').value.trim()};
      }else if(t.closest('#saveLocation')){
        db.coords[code]={lat,lon,locationText:$('editLocText').value.trim(),source:'Yerel denemede düzenlendi'};
        delete db.locReviews[code];
@@ -1008,9 +1032,9 @@ async function modalAction(e){
        }
      }
    }else if(t.closest('#saveContact')){
-     await cloudWrite('school_contacts?on_conflict=school_id','POST',{school_id:code,director_name:$('editDirector').value.trim(),phone:$('editPhone').value.trim()},{'Prefer':'resolution=merge-duplicates,return=minimal'});
+     await cloudWrite('school_contacts?on_conflict=school_id','POST',{school_id:code,director_name:izTextValue('editDirector'),phone:$('editPhone').value.trim()},{'Prefer':'resolution=merge-duplicates,return=minimal'});
    }else if(t.closest('#saveCounts')){
-     await cloudWrite('rpc/iz_save_school_info','POST',{p_school_id:code,p_student:studentCount,p_teacher:teacherCount,p_classroom:classroomCount,p_history:history,p_director:$('editDirector').value.trim(),p_phone:$('editPhone').value.trim()});
+     await cloudWrite('rpc/iz_save_school_info','POST',{p_school_id:code,p_student:studentCount,p_teacher:teacherCount,p_classroom:classroomCount,p_history:history,p_director:izTextValue('editDirector'),p_phone:$('editPhone').value.trim()});
    }else if(t.closest('#saveLocation')){
      await cloudWrite('schools?code=eq.'+encodeURIComponent(code),'PATCH',{lat,lon,location_text:$('editLocText').value.trim(),source:'Yetkili tarafından güncellendi'},{'Prefer':'return=minimal'});
      await cloudWrite('location_reviews?school_id=eq.'+encodeURIComponent(code),'DELETE',null,{'Prefer':'return=minimal'});
@@ -1361,7 +1385,7 @@ $('newSchoolShade').addEventListener('click',e=>{if(e.target===$('newSchoolShade
 $('newSchoolForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!canAddSchool())return showToast('Yönetici yetkisi gerekli.');
  const b=$('newSchoolSave'),msg=$('newSchoolMessage');
- const payload={code:$('newSchoolCode').value.trim(),name:$('newSchoolName').value.trim(),district:$('newSchoolDistrict').value,type:$('newSchoolType').value.trim(),gm:$('newSchoolGm').value.trim(),level:$('newSchoolLevel').value,ownership:$('newSchoolOwnership').value,boarding:$('newSchoolBoarding').value};
+ const payload={code:$('newSchoolCode').value.trim(),name:izTextValue('newSchoolName'),district:$('newSchoolDistrict').value,type:izTextValue('newSchoolType'),gm:izTextValue('newSchoolGm'),level:$('newSchoolLevel').value,ownership:$('newSchoolOwnership').value,boarding:$('newSchoolBoarding').value};
  if(!/^\d{4,12}$/.test(payload.code)||Object.values(payload).some(v=>!v)){msg.textContent='Zorunlu alanları doğru ve eksiksiz doldurun.';return;}
  if([...BASE,...archivedSchools].some(r=>String(r.code)===payload.code)){msg.textContent='Bu kurum kodu zaten kayıtlı.';return;}
  b.disabled=true;msg.textContent='Kurum kaydediliyor…';
