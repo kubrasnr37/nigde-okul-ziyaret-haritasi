@@ -89,6 +89,13 @@ body.superadmin-map-tools #roadStyle{display:inline-block!important}
 /* Ziyaret analiz ekrani: mevcut haritadan ayri, salt-okunur katman */
 #analysisOverlay{position:fixed;inset:0;z-index:4500;background:#f5f7fa;overflow:auto;display:none;color:#1b3048}
 #analysisOverlay.open{display:block}
+/* Analiz açıkken arka plandaki ana sayfanın kaydırma çubuğunu gizle.
+   Analiz katmanı tek başına kayar; yazdırma ve ana sayfa etkilenmez. */
+@media screen{
+ html:has(#analysisOverlay.open),body:has(> #analysisOverlay.open){overflow:hidden!important}
+ #analysisOverlay.open{overscroll-behavior:contain}
+}
+
 .analysisTop{position:sticky;top:0;z-index:3;background:#172d44;color:white;padding:15px max(18px,calc((100vw - 1220px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:3px solid #e2a061}
 .analysisTop h2{color:white;font:700 22px 'Palatino Linotype',Georgia,serif}
 .analysisTop button{border-radius:8px;border:1px solid #ffffff70;background:#ffffff13;color:white;padding:9px 14px}
