@@ -893,10 +893,10 @@ body+='</div></details>';body+=boardingCard(r,admin);
 
 body+='<details class="iz-edit iz-visit-menu"><summary>Ziyaret</summary><div class="iz-menu-content"><div class="iz-inline-label" style="margin-bottom:8px">Ziyaret geçmişi ('+allVisits.length+')</div>'+(allVisits.length?allVisits.map(v=>{
  const title=v.eventName||v.type||'Genel okul ziyareti';
- const detail=[v.participants?'<div><strong>Katılımcılar:</strong> '+esc(v.participants)+'</div>':'',v.eventName?'<div><strong>Etkinlik:</strong> '+esc(v.eventName)+'</div>':'',v.visitedClasses?'<div><strong>Ziyaret edilen sınıflar:</strong> '+esc(v.visitedClasses)+'</div>':'',v.giftGiven===true?'<div><strong>Hediye:</strong> Evet</div>':v.giftGiven===false?'<div><strong>Hediye:</strong> Hayır</div>':'',v.giftDescription?'<div><strong>Hediye açıklaması:</strong> '+esc(v.giftDescription)+'</div>':'',admin&&v.note?'<div><strong>Açıklama:</strong> '+esc(v.note)+'</div>':''].filter(Boolean).join('');
+ const detail=[v.participants?'<div><strong>Katılımcılar:</strong> '+esc(v.participants)+'</div>':'',v.eventName?'<div><strong>Etkinlik:</strong> '+esc(v.eventName)+'</div>':'',v.visitedClasses?'<div><strong>Ziyaret edilen sınıflar:</strong> '+esc(v.visitedClasses)+'</div>':'',v.giftGiven===true?'<div><strong>Hediye:</strong> Evet</div>':v.giftGiven===false?'<div><strong>Hediye:</strong> Hayır</div>':'',v.giftDescription?'<div><strong>Hediye açıklaması:</strong> '+esc(v.giftDescription)+'</div>':'',admin&&v.note?'<div><strong>Gözlem ve Görüşler:</strong> '+esc(v.note)+'</div>':'',admin&&v.institutionRequests?'<div style="white-space:pre-wrap"><strong>Kurumun Talepleri:</strong> '+esc(v.institutionRequests)+'</div>':''].filter(Boolean).join('');
  return '<details class="visit-history-item" data-visit-id="'+esc(v.id)+'"><summary><span><strong>'+esc(v.date)+'</strong><span style="display:block;color:#4d6b85;font-size:12px">'+esc(title)+'</span></span></summary><div class="visit-history-detail"><div><strong>Ziyaret türü:</strong> '+esc(v.type||'Genel okul ziyareti')+'</div>'+(detail||'<div class="muted">Ek bilgi bulunmuyor.</div>')+(admin?'<div class="visit-history-actions"><button type="button" class="btnoutline" data-edit-visit="'+esc(v.id)+'">Düzenle</button><button type="button" class="btn-danger" data-del="'+esc(v.id)+'">Sil</button></div><div class="visit-edit-host"></div>':'')+'</div></details>';
  }).join(''):'<div class="empty">Henüz ziyaret kaydı bulunmuyor.</div>');
-if(admin){body+='<details class="iz-edit iz-new-visit-menu iz-inline-update"><summary>Yeni ziyaret kaydet</summary><div class="iz-menu-content"><div class="editgrid"><label>Ziyaret tarihi<input type="date" id="newDate" value="'+new Date().toISOString().slice(0,10)+'"></label><label>Ziyaret türü<select id="newType">'+VISIT_TYPES.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('')+'</select></label><label class="span2">Etkinlik adı (isteğe bağlı)<input id="newEventName" maxlength="200" placeholder="Örn. Öğretmenler Odası Buluşması"></label><div class="span2"><div style="font-size:13px;font-weight:600;margin-bottom:6px">Katılımcılar (birden fazla seçilebilir)</div><div class="participant-list">'+PARTICIPANT_OPTIONS.map((x,i)=>'<label class="participant-option"><input type="checkbox" class="newParticipant" value="'+esc(x)+'" id="participant-'+i+'"><span>'+esc(x)+'</span></label>').join('')+'</div><label id="participantOtherWrap" style="display:none;margin-top:7px">Diğer katılımcı (isteğe bağlı)<input id="newParticipantOther" maxlength="300" placeholder="Unvan / görev"></label></div><label class="span2">Ziyaret edilen sınıflar (isteğe bağlı)<input id="newClasses" maxlength="300" placeholder="Örn. 5/A, 6/B, 8/C"></label><label>Hediye verildi mi?<select id="newGift"><option value="">Belirtilmedi</option><option value="true">Evet</option><option value="false">Hayır</option></select></label><label class="span2">Hediye açıklaması (isteğe bağlı)<input id="newGiftDescription" maxlength="500" placeholder="Örn. Öğrencilere kitap hediye edildi"></label><label class="span2">Açıklama (isteğe bağlı, kişisel bilgi yazmayın)<textarea id="newNote" rows="3" maxlength="2000" placeholder="Ziyaretle ilgili kısa not..."></textarea></label></div><button class="btnprimary" style="margin-top:10px" id="addVisit">Ziyareti kaydet</button></div></details>';}
+if(admin){body+='<details class="iz-edit iz-new-visit-menu iz-inline-update"><summary>Yeni ziyaret kaydet</summary><div class="iz-menu-content"><div class="editgrid"><label>Ziyaret tarihi<input type="date" id="newDate" value="'+new Date().toISOString().slice(0,10)+'"></label><label>Ziyaret türü<select id="newType">'+VISIT_TYPES.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join('')+'</select></label><label class="span2">Etkinlik adı (isteğe bağlı)<input id="newEventName" maxlength="200" placeholder="Örn. Öğretmenler Odası Buluşması"></label><div class="span2"><div style="font-size:13px;font-weight:600;margin-bottom:6px">Katılımcılar (birden fazla seçilebilir)</div><div class="participant-list">'+PARTICIPANT_OPTIONS.map((x,i)=>'<label class="participant-option"><input type="checkbox" class="newParticipant" value="'+esc(x)+'" id="participant-'+i+'"><span>'+esc(x)+'</span></label>').join('')+'</div><label id="participantOtherWrap" style="display:none;margin-top:7px">Diğer katılımcı (isteğe bağlı)<input id="newParticipantOther" maxlength="300" placeholder="Unvan / görev"></label></div><label class="span2">Ziyaret edilen sınıflar (isteğe bağlı)<input id="newClasses" maxlength="300" placeholder="Örn. 5/A, 6/B, 8/C"></label><label>Hediye verildi mi?<select id="newGift"><option value="">Belirtilmedi</option><option value="true">Evet</option><option value="false">Hayır</option></select></label><label class="span2">Hediye açıklaması (isteğe bağlı)<input id="newGiftDescription" maxlength="500" placeholder="Örn. Öğrencilere kitap hediye edildi"></label><label class="span2">Gözlem ve Görüşler<textarea id="newNote" rows="3" maxlength="2000" placeholder="Ziyaretle ilgili gözlem ve görüşler..."></textarea></label><label class="span2">Kurumun Talepleri<textarea id="newInstitutionRequests" rows="3" maxlength="2000" placeholder="Kurumun ilettiği talepler..."></textarea></label><div class="span2 hint">Her iki alan isteğe bağlıdır; yalnızca yetkili yöneticiler görür. Kişisel bilgi yazmayın.</div></div><button class="btnprimary" style="margin-top:10px" id="addVisit">Ziyareti kaydet</button></div></details>';}
 body+='</div></details>';
 if(admin&&canEditLocations()){body+='<details class="iz-edit iz-location-menu"><summary>Konum bilgisi</summary><div class="iz-menu-content">';if(mapSafe(r))body+='<div class="iz-location-verify"><h3>Konum doğrulama</h3><div class="hint">Haritadaki noktanın doğru ilçe ve köy, belde veya mahallede olduğunu kontrol ettiysen onayla. Yerleşim girişinin tam noktasını bulmak zorunda değilsin.</div><button class="btnoutline" id="confirmLocation">'+(checkedLocation(r)?'✓ Yerleşim konumu onaylı':'✓ İlçe ve yerleşimi doğruladım')+'</button></div>';body+='<div class="iz-location-edit"><h3>Konum bilgisini düzelt</h3><div class="editgrid"><label class="span2">Google Maps Plus Code / adres<input id="editLocText" value="'+esc(r.locationText)+'"></label><label>Enlem<input id="editLat" value="'+esc(r.lat??'')+'" placeholder="37.545000"></label><label>Boylam<input id="editLon" value="'+esc(r.lon??'')+'" placeholder="34.480000"></label></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="decode" class="btnoutline">Plus Code’u koordinata çevir</button><button id="saveLocation" class="btnprimary">Konumu kaydet</button></div><div class="warning">Kısa Plus Code ilçe referansıyla çözümlenir. Konumu Google Maps üzerinde kontrol edin. Açık adres tek başına otomatik konuma çevrilmez.</div></div></div></details>';}
 $('modalBody').innerHTML=body;const otherCheck=[...document.querySelectorAll('.newParticipant')].find(x=>x.value==='Diğer');if(otherCheck){otherCheck.addEventListener('change',()=>{const wrap=$('participantOtherWrap');wrap.style.display=otherCheck.checked?'block':'none';if(!otherCheck.checked)$('newParticipantOther').value='';});}$('shade').classList.add('open');document.body.style.overflow='hidden';}
@@ -904,10 +904,10 @@ function closeModal(){$('shade').classList.remove('open');document.body.style.ov
 function visitEditForm(v){
  const opt=VISIT_TYPES.map(t=>'<option value="'+esc(t)+'"'+(t===v.type?' selected':'')+'>'+esc(t)+'</option>').join('');
  const gift=v.giftGiven===true?'true':v.giftGiven===false?'false':'';
- return '<div class="visit-edit-fields"><label>Ziyaret tarihi<input type="date" data-vfield="date" value="'+esc(v.date)+'"></label><label>Ziyaret türü<select data-vfield="type">'+opt+'</select></label><label class="wide">Etkinlik adı<input data-vfield="eventName" maxlength="200" value="'+esc(v.eventName||'')+'"></label><label class="wide">Katılımcılar (virgülle ayrılmış)<textarea data-vfield="participants" rows="2">'+esc(v.participants||'')+'</textarea></label><label class="wide">Ziyaret edilen sınıflar<input data-vfield="visitedClasses" maxlength="300" value="'+esc(v.visitedClasses||'')+'"></label><label>Hediye verildi mi?<select data-vfield="giftGiven"><option value=""'+(gift===''?' selected':'')+'>Belirtilmedi</option><option value="true"'+(gift==='true'?' selected':'')+'>Evet</option><option value="false"'+(gift==='false'?' selected':'')+'>Hayır</option></select></label><label class="wide">Hediye açıklaması<input data-vfield="giftDescription" maxlength="500" value="'+esc(v.giftDescription||'')+'"></label><label class="wide">Açıklama (yalnızca yönetici)<textarea data-vfield="note" rows="3" maxlength="2000">'+esc(v.note||'')+'</textarea></label><div class="wide visit-history-actions"><button class="btnprimary" type="button" data-save-visit="'+esc(v.id)+'">Değişiklikleri kaydet</button><button class="btnoutline" type="button" data-cancel-visit>Düzenlemeyi iptal et</button></div></div>';
+ return '<div class="visit-edit-fields"><label>Ziyaret tarihi<input type="date" data-vfield="date" value="'+esc(v.date)+'"></label><label>Ziyaret türü<select data-vfield="type">'+opt+'</select></label><label class="wide">Etkinlik adı<input data-vfield="eventName" maxlength="200" value="'+esc(v.eventName||'')+'"></label><label class="wide">Katılımcılar (virgülle ayrılmış)<textarea data-vfield="participants" rows="2">'+esc(v.participants||'')+'</textarea></label><label class="wide">Ziyaret edilen sınıflar<input data-vfield="visitedClasses" maxlength="300" value="'+esc(v.visitedClasses||'')+'"></label><label>Hediye verildi mi?<select data-vfield="giftGiven"><option value=""'+(gift===''?' selected':'')+'>Belirtilmedi</option><option value="true"'+(gift==='true'?' selected':'')+'>Evet</option><option value="false"'+(gift==='false'?' selected':'')+'>Hayır</option></select></label><label class="wide">Hediye açıklaması<input data-vfield="giftDescription" maxlength="500" value="'+esc(v.giftDescription||'')+'"></label><label class="wide">Gözlem ve Görüşler<textarea data-vfield="note" rows="3" maxlength="2000">'+esc(v.note||'')+'</textarea></label><label class="wide">Kurumun Talepleri<textarea data-vfield="institutionRequests" rows="3" maxlength="2000">'+esc(v.institutionRequests||'')+'</textarea></label><div class="wide hint">Yalnızca yetkili yöneticiler görür. Kişisel bilgi yazmayın.</div><div class="wide visit-history-actions"><button class="btnprimary" type="button" data-save-visit="'+esc(v.id)+'">Değişiklikleri kaydet</button><button class="btnoutline" type="button" data-cancel-visit>Düzenlemeyi iptal et</button></div></div>';
 }
 // Sadece kayıt amaçlı serbest metinlerin ilk harfini Türkçe kurallarla düzelt.
-const IZ_CAPITALIZE_SELECTOR='#newSchoolName, #newSchoolType, #newSchoolGm, #editDirector, #editHistory, #editImportantNote, #editProject, #editProtocol, #newEventName, #newParticipantOther, #newClasses, #newGiftDescription, #newNote, [data-vfield="participants"], [data-vfield="eventName"], [data-vfield="visitedClasses"], [data-vfield="giftDescription"], [data-vfield="note"]';
+const IZ_CAPITALIZE_SELECTOR='#newSchoolName, #newSchoolType, #newSchoolGm, #editDirector, #editHistory, #editImportantNote, #editProject, #editProtocol, #newEventName, #newParticipantOther, #newClasses, #newGiftDescription, #newNote, #newInstitutionRequests, [data-vfield="participants"], [data-vfield="eventName"], [data-vfield="visitedClasses"], [data-vfield="giftDescription"], [data-vfield="note"], [data-vfield="institutionRequests"]';
 function izCapitalizeFirst(value){
  const text=String(value??'');
  const trimmed=text.trimStart();
@@ -939,14 +939,15 @@ async function updateExistingVisit(box,btn){
  const date=field('date'),type=field('type');
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!yearOf(date))return showToast('Geçerli ziyaret tarihi girin.');
  if(!VISIT_TYPES.includes(type))return showToast('Geçerli ziyaret türü seçin.');
- const value={date,type,participants:field('participants').trim(),eventName:field('eventName').trim(),visitedClasses:field('visitedClasses').trim(),giftGiven:field('giftGiven')===''?null:field('giftGiven')==='true',giftDescription:field('giftDescription').trim(),note:field('note').trim()};
+ const value={date,type,participants:field('participants').trim(),eventName:field('eventName').trim(),visitedClasses:field('visitedClasses').trim(),giftGiven:field('giftGiven')===''?null:field('giftGiven')==='true',giftDescription:field('giftDescription').trim(),note:field('note').trim(),institutionRequests:field('institutionRequests').trim()};
+ if(value.institutionRequests.length>2000)return showToast('Kurumun Talepleri en fazla 2000 karakter olabilir.');
  btn.disabled=true;
  try{
   if(localDemo()){
    Object.assign(v,value);saveLocalDemo();render();openModal(code);
   }else{
    await cloudWrite('visits?id=eq.'+encodeURIComponent(id),'PATCH',{visit_date:date,academic_year:yearOf(date),visit_type:type,participants:value.participants||null},{'Prefer':'return=minimal'});
-   await cloudWrite('visit_details?on_conflict=visit_id','POST',{visit_id:id,description:value.note||null,event_name:value.eventName||null,visited_classes:value.visitedClasses||null,gift_given:value.giftGiven,gift_description:value.giftDescription||null},{'Prefer':'resolution=merge-duplicates,return=minimal'});
+   await cloudWrite('visit_details?on_conflict=visit_id','POST',{visit_id:id,description:value.note||null,institution_requests:value.institutionRequests||null,event_name:value.eventName||null,visited_classes:value.visitedClasses||null,gift_given:value.giftGiven,gift_description:value.giftDescription||null},{'Prefer':'resolution=merge-duplicates,return=minimal'});
    await reloadCloudData();openModal(code);
   }
   const reopened=[...document.querySelectorAll('.visit-history-item')].find(el=>el.dataset.visitId===String(id));if(reopened){reopened.open=true;const parent=reopened.closest('.iz-visit-menu');if(parent)parent.open=true;}
@@ -1020,13 +1021,14 @@ async function modalAction(e){
    const code=selectedCode;
    if(t.closest('[data-del]')&&!confirm('Bu ziyaret kaydı silinsin mi?'))return;
    const isLocal=localDemo();
-   let date,note,visitType,participants,eventName,visitedClasses,giftGiven,giftDescription,studentCount,teacherCount,classroomCount,history,lat,lon,has;
+   let date,note,institutionRequests,visitType,participants,eventName,visitedClasses,giftGiven,giftDescription,studentCount,teacherCount,classroomCount,history,lat,lon,has;
    if(t.closest('#addVisit')){
-     date=$('newDate').value;note=izTextValue('newNote');visitType=$('newType').value;
+     date=$('newDate').value;note=izTextValue('newNote');institutionRequests=izTextValue('newInstitutionRequests');visitType=$('newType').value;
      participants=[...document.querySelectorAll('.newParticipant:checked')].map(x=>x.value);if(participants.includes('Diğer')&&izTextValue('newParticipantOther')){participants=participants.filter(x=>x!=='Diğer');participants.push('Diğer: '+izTextValue('newParticipantOther'));}participants=participants.join(', ');
      eventName=izTextValue('newEventName');visitedClasses=izTextValue('newClasses');giftGiven=$('newGift').value===''?null:$('newGift').value==='true';giftDescription=izTextValue('newGiftDescription');
      if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!yearOf(date))throw Error('Geçerli ziyaret tarihi seçin.');
      if(!VISIT_TYPES.includes(visitType))throw Error('Lütfen ziyaret türünü seçin.');
+     if(institutionRequests.length>2000)throw Error('Kurumun Talepleri en fazla 2000 karakter olabilir.');
    }
    if(t.closest('#saveCounts')){
      studentCount=validCount($('editStudentCount').value);
@@ -1045,7 +1047,7 @@ async function modalAction(e){
        let r=info(BASE.find(x=>x.code===code));if(!mapSafe(r))throw Error('Konum kayıtlı ilçe içinde değil; önce düzeltin.');
        db.locReviews[code]={lat:Number(r.lat),lon:Number(r.lon),verifiedAt:new Date().toISOString()};
      }else if(t.closest('#addVisit')){
-       (db.visits[code]??=[]).push({id:'demo-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),date,createdAt:new Date().toISOString(),type:visitType,note,participants,eventName,visitedClasses,giftGiven,giftDescription});
+       (db.visits[code]??=[]).push({id:'demo-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),date,createdAt:new Date().toISOString(),type:visitType,note,institutionRequests,participants,eventName,visitedClasses,giftGiven,giftDescription});
      }else if(t.closest('#saveContact')){
        db.contacts[code]={director:izTextValue('editDirector'),phone:$('editPhone').value.trim()};
      }else if(t.closest('#saveCounts')){
@@ -1069,9 +1071,9 @@ async function modalAction(e){
        {'Prefer':'return=representation'});
      const visitId=inserted?.[0]?.id;
      if(!visitId)throw Error('Ziyaret kimliği alınamadı. Kayıtları yenileyip kontrol edin.');
-     if(note||eventName||visitedClasses||giftGiven!==null||giftDescription){
+     if(note||institutionRequests||eventName||visitedClasses||giftGiven!==null||giftDescription){
        try{
-         await cloudWrite('visit_details','POST',{visit_id:visitId,description:note||null,event_name:eventName||null,visited_classes:visitedClasses||null,gift_given:giftGiven,gift_description:giftDescription||null},
+         await cloudWrite('visit_details','POST',{visit_id:visitId,description:note||null,institution_requests:institutionRequests||null,event_name:eventName||null,visited_classes:visitedClasses||null,gift_given:giftGiven,gift_description:giftDescription||null},
            {'Prefer':'return=minimal'});
        }catch(detailError){
          // İki ayrı REST isteği tek bir veritabanı işlemi değildir.
@@ -1080,9 +1082,9 @@ async function modalAction(e){
            await cloudWrite('visits?id=eq.'+encodeURIComponent(visitId),'DELETE',null,
              {'Prefer':'return=minimal'});
          }catch(rollbackError){
-           throw Error('Açıklama kaydedilemedi; ziyaret kaydını geri alma da başarısız oldu. Tekrar kaydetmeyin, önce kayıtları kontrol edin. '+detailError.message);
+           throw Error('Ziyaret ayrıntıları kaydedilemedi; ziyaret kaydını geri alma da başarısız oldu. Tekrar kaydetmeyin, önce kayıtları kontrol edin. '+detailError.message);
          }
-         throw Error('Açıklama kaydedilemedi; ziyaret kaydı geri alındı. '+detailError.message);
+         throw Error('Ziyaret ayrıntıları kaydedilemedi; ziyaret kaydı geri alındı. '+detailError.message);
        }
      }
    }else if(t.closest('#saveContact')){
@@ -1280,7 +1282,7 @@ async function readSchoolRows(){
 }
 function mergeVisits(rows,notes=[]){
  const mp=new Map(notes.map(n=>[String(n.visit_id),n]));
- db.visits={};for(const v of rows){const d=mp.get(String(v.id))||{};(db.visits[v.school_id]??=[]).push({id:v.id,date:v.visit_date,createdAt:v.created_at||'',type:v.visit_type||'Genel okul ziyareti',note:d.description||'',participants:v.participants||'',eventName:d.event_name||'',visitedClasses:d.visited_classes||'',giftGiven:d.gift_given,giftDescription:d.gift_description||''});}
+ db.visits={};for(const v of rows){const d=mp.get(String(v.id))||{};(db.visits[v.school_id]??=[]).push({id:v.id,date:v.visit_date,createdAt:v.created_at||'',type:v.visit_type||'Genel okul ziyareti',note:d.description||'',institutionRequests:d.institution_requests||'',participants:v.participants||'',eventName:d.event_name||'',visitedClasses:d.visited_classes||'',giftGiven:d.gift_given,giftDescription:d.gift_description||''});}
 }
 async function reloadCloudData(){
  if(!cloud.enabled)return;
@@ -1316,7 +1318,7 @@ async function reloadCloudData(){
  if(isManager()){
   const [contacts,privNotes,importantNotes,protocolProjects]=await Promise.all([
     cloudReq('school_contacts?select=school_id,director_name,phone'),
-    cloudReq('visit_details?select=visit_id,description,event_name,visited_classes,gift_given,gift_description'),
+    cloudReq('visit_details?select=visit_id,description,institution_requests,event_name,visited_classes,gift_given,gift_description'),
     cloudReq('school_important_notes?select=school_id,important_note&order=school_id.asc'),
     cloudReq('school_protocol_projects?select=school_id,protocol_project,project,protocol&order=school_id.asc')
   ]);
@@ -1531,7 +1533,7 @@ async function startupCloud(){
    try{previous=JSON.parse(sessionStorage.getItem('nigde-v9-ses')||'null')}catch(e){}
    if(!recovering&&previous?.refresh_token){cacheSession(previous);try{await refreshSession();await getRole();if(!isManager()){cacheSession(null);cloud.role=null}}catch(e){cacheSession(null);cloud.role=null}}
    updateAuthUI();await reloadCloudData();if(streetMap)refreshStreetDistricts();else fitMap();
-   showCloudStatus('Merkezî veritabanına bağlandı. Ziyaret tarihleri ve türleri görüntülenir; özel açıklamalar yalnızca yetkili yöneticilere açıktır.','ok');
+   showCloudStatus('Merkezî veritabanına bağlandı. Ziyaret tarihleri ve türleri görüntülenir; gözlem, görüş ve talepler yalnızca yetkili yöneticilere açıktır.','ok');
  }catch(err){
    cloud.role=null;cacheSession(null);updateAuthUI();
    showCloudStatus('Veri bağlantısı kurulamadı. Yalnızca yerleşik harita önizlemesi gösteriliyor; ziyaret durumları güncel olmayabilir. Ayrıntı: '+err.message,'error');
@@ -1553,7 +1555,7 @@ function printSchoolReport(code){
  html+='<h2>Ziyaret Geçmişi ('+visits.length+' kayıt)</h2>';
  html+=visits.length?visits.map((v,i)=>{
   const parts=[['Ziyaret türü',v.type||'Genel okul ziyareti']];
-  if(authorized){parts.push(['Katılımcılar',v.participants||'—'],['Etkinlik adı',v.eventName||'—'],['Ziyaret edilen sınıflar',v.visitedClasses||'—'],['Hediye verildi mi',v.giftGiven===true?'Evet':v.giftGiven===false?'Hayır':'Belirtilmedi'],['Hediye açıklaması',v.giftDescription||'—'],['Ziyaret açıklaması',v.note||'—']);}
+  if(authorized){parts.push(['Katılımcılar',v.participants||'—'],['Etkinlik adı',v.eventName||'—'],['Ziyaret edilen sınıflar',v.visitedClasses||'—'],['Hediye verildi mi',v.giftGiven===true?'Evet':v.giftGiven===false?'Hayır':'Belirtilmedi'],['Hediye açıklaması',v.giftDescription||'—'],['Gözlem ve Görüşler',v.note||'—'],['Kurumun Talepleri',v.institutionRequests||'—']);}
   return '<div class="schoolVisit"><strong>'+(i+1)+'. Ziyaret · '+esc((v.date||'').split('-').reverse().join('.'))+'</strong>'+parts.map(([k,val])=>'<p><b>'+esc(k)+':</b> '+esc(val)+'</p>').join('')+'</div>';
  }).join(''):'<p>Bu kuruma ait ziyaret kaydı bulunmuyor.</p>';
  $('schoolPrint').innerHTML=html;
@@ -1609,9 +1611,9 @@ function analysisDraw(){
  $('analysisVisitedTable').innerHTML=d.visitedList.length?'<table><thead><tr><th>Kurum kodu</th><th>Kurum adı</th><th>İlçe</th><th>Ziyaret sayısı</th><th>Son ziyaret tarihi</th></tr></thead><tbody>'+d.visitedList.slice().sort(sortSchools).map(s=>{const visits=aVisitRecords(s.code,d.period);const dates=visits.map(v=>v.date||'').filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort();const last=dates.length?dates[dates.length-1].split('-').reverse().join('.'): '—';return '<tr><td>'+esc(s.code)+'</td><td>'+analysisSchoolName(s)+'</td><td>'+esc(s.district)+'</td><td>'+visits.length+'</td><td>'+esc(last)+'</td></tr>';}).join('')+'</tbody></table>':'<div class="analysisEmpty">Seçilen kapsamda ziyaret edilen kurum yok.</div>';
   const detailRecords=d.visitedList.flatMap(s=>aVisitRecords(s.code,d.period).map(v=>({school:s,visit:v}))).sort((a,b)=>String(b.visit.date||'').localeCompare(String(a.visit.date||''))||a.school.name.localeCompare(b.school.name,'tr'));
  const canSeeDetails=isManager();
- $('analysisDetailTable').innerHTML=detailRecords.length?'<table><thead><tr><th>Kurum</th><th>İlçe</th><th>Tarih</th><th>Ziyaret türü</th>'+(canSeeDetails?'<th>Katılımcılar</th><th>Etkinlik</th><th>Sınıflar</th><th>Hediye</th><th>Hediye detayı</th><th>Açıklama</th>':'')+'</tr></thead><tbody>'+detailRecords.map(({school,visit:v})=>{
-  const extra=canSeeDetails?[v.participants?'Katılımcılar: '+v.participants:'',v.eventName?'Etkinlik: '+v.eventName:'',v.visitedClasses?'Sınıflar: '+v.visitedClasses:'',v.giftGiven===true?'Hediye: Evet':v.giftGiven===false?'Hediye: Hayır':'',v.giftDescription?'Hediye açıklaması: '+v.giftDescription:'',v.note?'Açıklama: '+v.note:''].filter(Boolean).map(esc).join('<div style="margin-bottom:5px"></div>'):'';
-  return '<tr><td>'+analysisSchoolName(school,true)+'</td><td>'+esc(school.district)+'</td><td>'+esc((v.date||'').split('-').reverse().join('.'))+'</td><td>'+esc(v.type||'Genel okul ziyareti')+'</td>'+(canSeeDetails?[v.participants,v.eventName,v.visitedClasses,v.giftGiven===true?'Evet':v.giftGiven===false?'Hayır':'',v.giftDescription,v.note].map(x=>'<td>'+esc(x||'—')+'</td>').join(''):'')+'</tr>';
+ $('analysisDetailTable').innerHTML=detailRecords.length?'<table><thead><tr><th>Kurum</th><th>İlçe</th><th>Tarih</th><th>Ziyaret türü</th>'+(canSeeDetails?'<th>Katılımcılar</th><th>Etkinlik</th><th>Sınıflar</th><th>Hediye</th><th>Hediye detayı</th><th>Gözlem ve Görüşler</th><th>Kurumun Talepleri</th>':'')+'</tr></thead><tbody>'+detailRecords.map(({school,visit:v})=>{
+  const extra=canSeeDetails?[v.participants?'Katılımcılar: '+v.participants:'',v.eventName?'Etkinlik: '+v.eventName:'',v.visitedClasses?'Sınıflar: '+v.visitedClasses:'',v.giftGiven===true?'Hediye: Evet':v.giftGiven===false?'Hediye: Hayır':'',v.giftDescription?'Hediye açıklaması: '+v.giftDescription:'',v.note?'Gözlem ve Görüşler: '+v.note:'',v.institutionRequests?'Kurumun Talepleri: '+v.institutionRequests:''].filter(Boolean).map(esc).join('<div style="margin-bottom:5px"></div>'):'';
+  return '<tr><td>'+analysisSchoolName(school,true)+'</td><td>'+esc(school.district)+'</td><td>'+esc((v.date||'').split('-').reverse().join('.'))+'</td><td>'+esc(v.type||'Genel okul ziyareti')+'</td>'+(canSeeDetails?[v.participants,v.eventName,v.visitedClasses,v.giftGiven===true?'Evet':v.giftGiven===false?'Hayır':'',v.giftDescription,v.note,v.institutionRequests].map(x=>'<td>'+esc(x||'—')+'</td>').join(''):'')+'</tr>';
  }).join('')+'</tbody></table>':'<div class="analysisEmpty">Ziyaret kaydı bulunmuyor.</div>';
  $('analysisPendingTable').innerHTML=d.pending.length?'<table><thead><tr><th>Kurum kodu</th><th>Kurum adı</th><th>İlçe</th><th>Kurum türü</th></tr></thead><tbody>'+d.pending.slice().sort((a,b)=>a.district.localeCompare(b.district,'tr')||a.name.localeCompare(b.name,'tr')).map(s=>'<tr><td>'+esc(s.code)+'</td><td>'+analysisSchoolName(s)+'</td><td>'+esc(s.district)+'</td><td>'+esc(s.type)+'</td></tr>').join('')+'</tbody></table>':'<div class="analysisEmpty">Seçilen kapsamda ziyaret edilmeyen kurum yok.</div>';
  updateAnalysisExportUI();
@@ -1661,10 +1663,10 @@ function exportSectionCsv(kind){
   for(const s of schools)if(!aVisitRecords(s.code,d.period).length)rows.push([s.code,s.name,s.district,s.type]);
  }else if(kind==='details'){
   rows=[['Kurum kodu','Kurum adi','Ilce','Ziyaret tarihi','Ziyaret turu']];
-  if(authorized)rows[0].push('Katılımcılar','Etkinlik adı','Ziyaret edilen sınıflar','Hediye','Hediye detayı','Açıklama');
+  if(authorized)rows[0].push('Katılımcılar','Etkinlik adı','Ziyaret edilen sınıflar','Hediye','Hediye detayı','Gözlem ve Görüşler','Kurumun Talepleri');
   const entries=schools.flatMap(s=>aVisitRecords(s.code,d.period).map(v=>({s,v}))).sort((a,b)=>String(b.v.date||'').localeCompare(String(a.v.date||''))||a.s.name.localeCompare(b.s.name,'tr'));
   for(const {s,v} of entries){const row=[s.code,s.name,s.district,v.date||'',v.type||'Genel okul ziyareti'];
-   if(authorized)row.push(v.participants||'',v.eventName||'',v.visitedClasses||'',v.giftGiven===true?'Evet':v.giftGiven===false?'Hayır':'',v.giftDescription||'',v.note||'');
+   if(authorized)row.push(v.participants||'',v.eventName||'',v.visitedClasses||'',v.giftGiven===true?'Evet':v.giftGiven===false?'Hayır':'',v.giftDescription||'',v.note||'',v.institutionRequests||'');
    rows.push(row);
   }
  }else return;
