@@ -426,6 +426,18 @@ header.top .hcontrols .iz-logout-btn:not(:disabled):hover,.analysisTop .hcontrol
 @media(max-width:540px){.ib-main{padding:12px 10px 34px}.ib-panel{padding:13px}.ib-filters,.ib-editgrid{grid-template-columns:1fr}.ib-head{padding:12px}.ib-table{min-width:650px}.ib-head h2{font-size:20px}}
 </style>
 <style>
+/* Sekmeli kurum kartı: yüklenirken veya sekme değişirken dış çerçeve sabit kalır. */
+#shade .iz-card-frame>.modal:has(>#modalBody>.ib-card-tabs){
+ height:min(94vh,calc(100vh - 32px));
+ height:min(94dvh,calc(100dvh - 32px));
+ max-height:none;
+ display:flex;
+ flex-direction:column;
+ overflow-y:scroll;
+ scrollbar-gutter:stable;
+}
+#shade .iz-card-frame>.modal:has(>#modalBody>.ib-card-tabs)>.modalhead{flex:0 0 auto}
+#shade .iz-card-frame>.modal:has(>#modalBody>.ib-card-tabs)>#modalBody{flex:1 0 auto}
 /* Bilgi notu: aynı sekmede yalnızca onaylı rapor içeriğini yazdır. */
 #ibPrintArea{display:none}
 @media print{
