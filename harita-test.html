@@ -2192,26 +2192,39 @@ function izSortTables(){document.querySelectorAll('#analysisOverlay .analysisTab
 // Gift reporting uses existing visit details; each category counts distinct institutions.
 var izGiftSelection=null,izGiftGroups=[];
 const izGiftCategoryOrder=['Kitap / Kırtasiye','Spor malzemeleri','Gıda / İkram','Diğer','Belirtilmemiş'];
+// Hediye açıklamaları, eski ve yeni ziyaretlerde aynı kurallarla sınıflandırılır.
 const izGiftTypes=[
- ['Kitap / Kırtasiye',/\b(?:kitap(?:lar|lari|lara|larda|lardan|ta|tan|la)?|kitab(?:i|in|ina|inda|indan|imiz)|kitapcik(?:lar|lari)?|ansiklopedi(?:ler|si)?|kirtasiye(?:si|ler|leri)?|kalem(?:ler|leri|i|lik)?|defter(?:ler|leri|i)?|boya(?:lar|lari|si)?|silgi(?:ler|si)?|pastel|okul malzemesi)\b/],
- ['Spor malzemeleri',/\b(?:spor malzeme(?:si|leri)?|top(?:u|lar|lari)?|futbol|basketbol|voleybol|badminton|raket(?:ler|i|leri)?|spor seti|forma(?:lar|lari|si)?|spor ekipman(?:i|lari)?)\b/],
- ['Gıda / İkram',/\b(?:gida|ikram(?:lar|i)?|cikolata(?:lar|si)?|seker(?:ler|i)?|biskuvi|meyve(?:ler|leri|si)?|pasta(?:lar|si)?|kek(?:ler|i)?|kurabiye(?:ler|si)?|meyve suyu|simit|pogaca|tatli(?:lar|si)?|lokum|sut|kumanya)\b/],
- ['Diğer',/\b(?:diger|oyuncak(?:lar|lari)?|pelus|bebek(?:ler|leri)?|akil ve zeka|zeka oyun(?:u|lari)?|akil oyun(?:u|lari)?|satranc|mangala|puzzle|yapboz|tablet(?:ler|leri)?|bilgisayar(?:lar|lari|i)?|laptop|yazici|projeksiyon|teknolojik ekipman|canta(?:lar|lari|si)?|giyim|mont(?:lar|u)?|ayakkabi(?:lar|lari|si)?|bot(?:lar|u)?|tisort(?:ler|u)?|atki|bere|bayrak(?:lar|lari)?|bayragi|flama(?:lar|si)?|plaket(?:ler|i)?|hatira(?:lik)?|kupa(?:lar|si)?|madalya(?:lar|si)?|cicek(?:ler|leri)?|cicegi|buket(?:i|ler)?)\b/]
+ ['Kitap / Kırtasiye',/\b(?:kitap\w*|kitab\w*|ansiklopedi\w*|kirtasiye\w*|kalem\w*|defter\w*|boya\w*|silgi\w*|pastel\w*|okul malzeme\w*|okuma set\w*|hikaye set\w*|roman\w*|kucuk pasa)\b/],
+ ['Spor malzemeleri',/\b(?:spor[\s/-]+(?:malzeme\w*|paket\w*|set\w*|ekipman\w*|donanim\w*|alet\w*|arac\w*(?:\s+(?:ve\s+)?gerec\w*)?|gerec\w*|materyal\w*|kiyafet\w*|giyim\w*|ayakkabi\w*|canta\w*|desteg\w*|destek\w*|hediye\w*|cantasi)|top(?:u|lar\w*|un\w*|a|ta|tan|la)?|futbol\w*|basketbol\w*|voleybol\w*|hentbol\w*|badminton\w*|tenis\w*|raket\w*|forma(?:lar\w*|si\w*|yi|ya|nin|da|dan)?|esofman\w*|krampon\w*|atlama ip\w*|antrenman (?:set\w*|malzeme\w*|yele\w*|koni\w*)|masa tenisi|pilates\w*)\b/],
+ ['Gıda / İkram',/\b(?:gida\w*|ikram\w*|cikolata\w*|seker\w*|biskuvi\w*|meyve\w*|pasta\w*|kek\w*|kurabiye\w*|simit\w*|pogaca\w*|tatli\w*|lokum\w*|sut|kumanya\w*|sandvic\w*|yemek\w*)\b/],
+ ['Diğer',/\b(?:oyuncak\w*|pelus\w*|bebek\w*|akil ve zeka|zeka oyun\w*|akil oyun\w*|satranc\w*|mangala\w*|puzzle\w*|yapboz\w*|tablet\w*|bilgisayar\w*|laptop\w*|yazici\w*|projeksiyon\w*|teknolojik ekipman\w*|canta\w*|giyim\w*|mont\w*|ayakkabi\w*|bot\w*|tisort\w*|atki\w*|bere\w*|bayrak\w*|bayrag\w*|flama\w*|plaket\w*|hatira\w*|kupa\w*|madalya\w*|cicek\w*|ciceg\w*|buket\w*)\b/]
 ];
 function izGiftCategories(description){
- const t=searchKey(description);
- if(!t||/^(?:evet|var|hediye(?: verildi| edildi)?|(?:turu |hediye turu )?belirtilmedi|(?:turu |hediye turu )?belirtilmemis|bilinmiyor|yok|bulunmamaktadir|[-—.]+)[.! ]*$/.test(t))return ['Belirtilmemiş'];
- const names=izGiftTypes.filter(([,pattern])=>pattern.test(t)).map(([name])=>name);
- return names.length?names:['Diğer'];
+ const t=searchKey(description).replace(/[‐‑‒–—]/g,'-');
+ if(!t||/^(?:evet|var|(?:cesitli )?hediye(?:ler)?(?: verildi| edildi| takdim edildi| dagitildi)?|(?:hediye )?(?:turu |aciklamasi )?(?:belirtilmedi|belirtilmemis|bilinmiyor)|yok|bulunmamaktadir|[-.]+)[.! ]*$/.test(t))return ['Belirtilmemiş'];
+ const names=izGiftTypes.filter(([name,pattern])=>{
+  // Spor çantası ve spor ayakkabısı, tek başına "Diğer" sayılmasın.
+  const input=name==='Diğer'?t.replace(/\bspor[\s/-]+(?:canta|ayakkabi|giyim|kiyafet)\w*/g,' '):t;
+  return pattern.test(input);
+ }).map(([name])=>name);
+ if(names.length)return names;
+ return ['Diğer'];
 }
 function izBuildGiftGroups(schools,period){
  const groups=new Map(izGiftCategoryOrder.map(name=>[name,{name,schools:new Map(),visitCount:0}])),schoolIds=new Set();let visitCount=0;
  for(const school of schools){
   for(const v of aVisitRecords(school.code,period)){
-   if(v.giftGiven!==true)continue;
+   // Açıkça "Hayır" denmiş kayıtlar hediye olarak sayılmaz.
+   if(v.giftGiven===false||v.giftGiven==='false')continue;
+   const categories=izGiftCategories(v.giftDescription);
+   // Eski kayıtlarda Evet/Hayır boşsa, yalnızca hediye açıklamasında
+   // belirli bir hediye türü bulunduğunda say; boş/belirsiz açıklamalarda sayma.
+   if(v.giftGiven!==true){
+    const t=searchKey(v.giftDescription);
+    if(!t||/\b(?:yok|bulunmamaktadir|verilmedi\w*|goturulmedi\w*|edilmedi\w*|dagitilmadi\w*|verilmeyecek\w*|planlan\w*|talep\w*)\b/.test(t)||!izGiftTypes.some(([,pattern])=>pattern.test(t)))continue;
+   }
    schoolIds.add(String(school.code));visitCount++;
-   for(const name of izGiftCategories(v.giftDescription)){
-    if(!groups.has(name))groups.set(name,{name,schools:new Map(),visitCount:0});
+   for(const name of categories){
     const group=groups.get(name),code=String(school.code);
     if(!group.schools.has(code))group.schools.set(code,{school,visits:[]});
     group.schools.get(code).visits.push(v);group.visitCount++;
