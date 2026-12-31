@@ -331,7 +331,7 @@ body.superadmin-map-tools #roadStyle{display:inline-block!important}
 .iz-gift-bars{display:grid;gap:7px}
 .iz-gift-bar{display:grid;grid-template-columns:minmax(124px,230px) minmax(20px,1fr) minmax(100px,140px);align-items:center;gap:14px;width:100%;padding:10px 12px;background:#fff;border:1px solid transparent;border-radius:8px;color:#17385e;font:inherit;text-align:left;cursor:pointer}
 .iz-gift-bar:hover,.iz-gift-bar[aria-expanded=true]{background:#eef4f9;border-color:#cddbe9}.iz-gift-bar:focus-visible{outline:2px solid #1e567f;outline-offset:2px}
-.iz-gift-label{font-size:13px;font-weight:650;overflow-wrap:anywhere}.iz-gift-track{height:22px;display:block;border-radius:5px;background:#e9eff5;overflow:hidden}.iz-gift-fill{height:100%;display:block;background:#5384a8;border-radius:5px;min-width:2px}
+.iz-gift-label{font-size:13px;font-weight:650;overflow-wrap:anywhere}.iz-gift-track{height:22px;display:block;border-radius:5px;background:#e9eff5;overflow:hidden}.iz-gift-fill{height:100%;display:block;background:#5384a8;border-radius:5px;min-width:0}
 .iz-gift-bar[aria-expanded=true] .iz-gift-fill{background:#17466b}.iz-gift-count{text-align:right;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.iz-gift-count small{display:block;font-size:11px;font-weight:400;color:#607489}
 #izGiftDetail{margin:18px 0 0;padding-top:14px;border-top:1px solid #dce5ee}#izGiftDetail h4{font-size:15px;color:#17385e;margin:0 0 12px}#izGiftDetail td{white-space:normal;vertical-align:top;overflow-wrap:anywhere}#izGiftDetail td:last-child{max-width:360px}.analysisPanel p.iz-gift-note{margin:14px 0 0;font-size:11px}
 @media(max-width:620px){.iz-gift-bar{grid-template-columns:minmax(0,1fr) 92px;gap:6px;padding:8px}.iz-gift-track{grid-column:1/-1;grid-row:2;height:15px}.iz-gift-count{grid-column:2;grid-row:1}.iz-gift-label{grid-column:1;grid-row:1}.iz-gift-summary{gap:8px}}
@@ -1466,13 +1466,14 @@ function mergeVisits(rows,notes=[]){
 async function reloadCloudData(){
  if(!cloud.enabled)return;
   const manager=isManager(),archiveManager=canManageSchoolArchive(),loadUser=cloud.session?.user?.id||null;
-  const [s,v,reviews,statistics,boardingData,archiveCodes]=await Promise.all([
+  const [s,v,reviews,statistics,boardingData,archiveCodes,archiveDates]=await Promise.all([
    readSchoolRows(),
    cloudReq('visits?select=id,school_id,visit_date,created_at,academic_year,visit_type,participants&order=visit_date.desc,created_at.desc'),
    cloudReq('location_reviews?select=school_id,latitude,longitude,verified_at'),
    cloudReq(isManager()?'school_statistics?select=school_id,student_count,teacher_count,classroom_count,branch_count,history':'school_public_history?select=school_id,history'),
    cloudReq(manager?'school_boarding?select=school_id,male_capacity,female_capacity,male_free,female_free,male_paid,female_paid,data_date':'school_public_boarding?select=school_id,boarding_type'),
-    cloudReq('rpc/iz_archived_school_codes')
+    cloudReq('rpc/iz_archived_school_codes'),
+    archiveManager?cloudReq('rpc/iz_archived_school_dates').catch(()=>[]):Promise.resolve([])
  ]);
   if(manager!==isManager()||archiveManager!==canManageSchoolArchive()||loadUser!==(cloud.session?.user?.id||null))return;
  boardingRows=new Map(manager?boardingData.map(b=>[String(b.school_id),b]):[]);
@@ -1486,7 +1487,8 @@ async function reloadCloudData(){
    director:'',phone:'',studentCount:readCount(statsByCode.get(normalizeSchoolCode(r.code))?.student_count),teacherCount:readCount(statsByCode.get(normalizeSchoolCode(r.code))?.teacher_count),classroomCount:readCount(statsByCode.get(normalizeSchoolCode(r.code))?.classroom_count),branchCount:readCount(statsByCode.get(normalizeSchoolCode(r.code))?.branch_count),history:statsByCode.get(normalizeSchoolCode(r.code))?.history??null}));
   if(!Array.isArray(archiveCodes))throw Error('Kurum arşiv durumu alınamadı.');
   const archiveSet=new Set(archiveCodes.map(a=>String(a.school_id)));
-  archivedSchools=canManageSchoolArchive()?translated.filter(r=>archiveSet.has(String(r.code))):[];
+  const archiveDateMap=new Map((Array.isArray(archiveDates)?archiveDates:[]).map(a=>[String(a.school_id),a.archived_at]));
+  archivedSchools=canManageSchoolArchive()?translated.filter(r=>archiveSet.has(String(r.code))).map(r=>({...r,archivedAt:archiveDateMap.get(String(r.code))||null})):[];
  BASE.splice(0,BASE.length,...translated.filter(r=>!archiveSet.has(String(r.code))));
  refreshSchoolFilterOptions();
  db.coords={};db.contacts={};db.locReviews={};db.counts={};
@@ -1573,12 +1575,17 @@ function closeSchoolArchive(force=false){
  shade.classList.remove('open');$('archiveRows').innerHTML='';$('archiveMessage').textContent='';$('archiveCount').textContent='';
  if(wasOpen)document.body.style.overflow='';
 }
+function archiveDateLabel(value){
+ if(!value)return 'Silinme tarihi alınamadı';
+ const date=new Date(value);if(!Number.isFinite(date.getTime()))return 'Silinme tarihi alınamadı';
+ return 'Silinme tarihi: '+date.toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'long',year:'numeric'});
+}
 function renderSchoolArchive(){
  if(!canManageSchoolArchive()){closeSchoolArchive(true);return;}
  const q=searchKey($('archiveSearch').value);
  const rows=archivedSchools.filter(r=>!q||searchKey([r.name,r.code,r.district].join(' ')).includes(q)).slice().sort((a,b)=>a.district.localeCompare(b.district,'tr')||a.name.localeCompare(b.name,'tr'));
  $('archiveCount').textContent=archivedSchools.length+' arşivlenen kurum'+(q?' · '+rows.length+' sonuç':'');
- $('archiveRows').innerHTML=rows.length?rows.map(r=>'<div class="iz-archive-row"><div><b>'+esc(r.name)+'</b><small>'+esc(r.district)+' · Kurum kodu '+esc(r.code)+' · '+(db.visits[r.code]||[]).length+' ziyaret kaydı</small></div><button type="button" class="btnoutline" data-restore-school="'+esc(r.code)+'"'+(archiveBusy?' disabled':'')+'>Geri ekle</button></div>').join(''):'<div class="empty">'+(q?'Aramaya uygun kurum bulunamadı.':'Henüz arşivlenen kurum yok.')+'</div>';
+ $('archiveRows').innerHTML=rows.length?rows.map(r=>'<div class="iz-archive-row"><div><b>'+esc(r.name)+'</b><small>'+esc(r.district)+' · Kurum kodu '+esc(r.code)+' · '+(db.visits[r.code]||[]).length+' ziyaret kaydı</small><small>'+esc(archiveDateLabel(r.archivedAt))+'</small></div><button type="button" class="btnoutline" data-restore-school="'+esc(r.code)+'"'+(archiveBusy?' disabled':'')+'>Geri ekle</button></div>').join(''):'<div class="empty">'+(q?'Aramaya uygun kurum bulunamadı.':'Henüz arşivlenen kurum yok.')+'</div>';
 }
 async function openSchoolArchive(){
  if(!canManageSchoolArchive())return showToast('Kurum arşivi yalnızca sistem yöneticisine açıktır.');
@@ -1596,7 +1603,7 @@ async function changeSchoolArchive(code,archive,button){
  try{
    await cloudWrite('rpc/iz_set_school_archived','POST',{p_school_id:String(code),p_archived:archive});committed=true;
    // Başarılı sunucu işlemi sonrası yerel görünüm de hemen eşitlenir.
-   if(archive){const i=BASE.findIndex(x=>String(x.code)===String(code));if(i>=0)BASE.splice(i,1);if(canManageSchoolArchive()&&!archivedSchools.some(x=>String(x.code)===String(code)))archivedSchools.push(r);if(selectedCode===String(code))closeModal();}
+   if(archive){const i=BASE.findIndex(x=>String(x.code)===String(code));if(i>=0)BASE.splice(i,1);if(canManageSchoolArchive()&&!archivedSchools.some(x=>String(x.code)===String(code)))archivedSchools.push({...r,archivedAt:null});if(selectedCode===String(code))closeModal();}
    else{archivedSchools=archivedSchools.filter(x=>String(x.code)!==String(code));if(!BASE.some(x=>String(x.code)===String(code)))BASE.push(r);}
    refreshSchoolFilterOptions();render();
    if($('analysisOverlay').classList.contains('open'))analysisDraw();
@@ -2185,28 +2192,21 @@ function izCharts(d){
 function izSortTables(){document.querySelectorAll('#analysisOverlay .analysisTableWrap[id] table').forEach(t=>{const id=t.parentElement.id;const hs=[...t.querySelectorAll('thead th')];const apply=()=>{const st=izSort[id];if(!st)return;const body=t.tBodies[0];const val=r=>r.cells[st.i]?.textContent.trim()||'';const key=x=>/^\d{2}\.\d{2}\.\d{4}$/.test(x)?x.split('.').reverse().join('-'):x;const cmp=(a,b)=>{a=key(a);b=key(b);return /^\d+(?:[.,]\d+)?%?$/.test(a)&&/^\d+(?:[.,]\d+)?%?$/.test(b)?parseFloat(a.replace(',','.'))-parseFloat(b.replace(',','.')):a.localeCompare(b,'tr',{numeric:true});};[...body.rows].sort((a,b)=>cmp(val(a),val(b))*st.dir).forEach(r=>body.append(r));hs.forEach((h,i)=>{h.setAttribute('aria-sort',i===st.i?(st.dir===1?'ascending':'descending'):'none');h.querySelector('button').textContent=h.dataset.label+' '+(i===st.i?(st.dir===1?'↑':'↓'):'↕');});};hs.forEach((h,i)=>{h.dataset.label=h.textContent;const b=document.createElement('button');b.type='button';b.textContent=h.dataset.label+' ↕';h.replaceChildren(b);b.onclick=()=>{izSort[id]={i,dir:izSort[id]?.i===i?-izSort[id].dir:1};apply();};});apply();});}
 // Gift reporting uses existing visit details; each category counts distinct institutions.
 var izGiftSelection=null,izGiftGroups=[];
+const izGiftCategoryOrder=['Kitap / Kırtasiye','Spor malzemeleri','Gıda / İkram','Diğer','Belirtilmemiş'];
 const izGiftTypes=[
- ['Kitap',/\b(?:kitap(?:lar|lari|lara|larda|lardan|ta|tan|la)?|kitab(?:i|in|ina|inda|indan|imiz)|kitapcik(?:lar|lari)?|ansiklopedi(?:ler|si)?)\b/],
- ['Kırtasiye',/\b(?:kirtasiye(?:si|ler)?|kalem(?:ler|leri|i)?|defter(?:ler|leri|i)?|boya(?:lar|lari|si)?|silgi(?:ler|si)?|pastel)\b/],
- ['Spor malzemesi',/\b(?:spor malzeme(?:si|leri)?|top(?:u|lar|lari)?|futbol|basketbol|voleybol|badminton|raket(?:ler|i|leri)?|spor seti)\b/],
- ['Oyuncak',/\b(?:oyuncak(?:lar|lari)?|pelus(?: oyuncak)?|bebek(?:ler|leri)?)\b/],
- ['Akıl ve zekâ oyunları',/\b(?:akil ve zeka|zeka oyun(?:u|lari)?|akil oyun(?:u|lari)?|satranc|mangala|puzzle|yapboz)\b/],
- ['Teknolojik ekipman',/\b(?:tablet(?:ler|leri)?|bilgisayar(?:lar|lari|i)?|laptop|yazici|projeksiyon|teknolojik ekipman)\b/],
- ['Çanta',/\b(?:canta(?:lar|lari|si)?)\b/],
- ['Giyim ve ayakkabı',/\b(?:giyim|mont(?:lar|u)?|ayakkabi(?:lar|lari|si)?|bot(?:lar|u)?|tisort(?:ler|u)?|forma(?:lar|lari|si)?|atki|bere)\b/],
- ['Bayrak',/\b(?:bayrak(?:lar|lari)?|bayragi|flama(?:lar|si)?)\b/],
- ['Plaket ve hatıra',/\b(?:plaket(?:ler|i)?|hatira(?:lik)?|kupa(?:lar|si)?|madalya(?:lar|si)?)\b/],
- ['Çiçek',/\b(?:cicek(?:ler|leri)?|cicegi|buket(?:i|ler)?)\b/],
- ['Gıda ve ikram',/\b(?:gida|ikram(?:lar|i)?|cikolata(?:lar|si)?|seker(?:ler|i)?|biskuvi|meyve)\b/]
+ ['Kitap / Kırtasiye',/\b(?:kitap(?:lar|lari|lara|larda|lardan|ta|tan|la)?|kitab(?:i|in|ina|inda|indan|imiz)|kitapcik(?:lar|lari)?|ansiklopedi(?:ler|si)?|kirtasiye(?:si|ler|leri)?|kalem(?:ler|leri|i|lik)?|defter(?:ler|leri|i)?|boya(?:lar|lari|si)?|silgi(?:ler|si)?|pastel|okul malzemesi)\b/],
+ ['Spor malzemeleri',/\b(?:spor malzeme(?:si|leri)?|top(?:u|lar|lari)?|futbol|basketbol|voleybol|badminton|raket(?:ler|i|leri)?|spor seti|forma(?:lar|lari|si)?|spor ekipman(?:i|lari)?)\b/],
+ ['Gıda / İkram',/\b(?:gida|ikram(?:lar|i)?|cikolata(?:lar|si)?|seker(?:ler|i)?|biskuvi|meyve(?:ler|leri|si)?|pasta(?:lar|si)?|kek(?:ler|i)?|kurabiye(?:ler|si)?|meyve suyu|simit|pogaca|tatli(?:lar|si)?|lokum|sut|kumanya)\b/],
+ ['Diğer',/\b(?:diger|oyuncak(?:lar|lari)?|pelus|bebek(?:ler|leri)?|akil ve zeka|zeka oyun(?:u|lari)?|akil oyun(?:u|lari)?|satranc|mangala|puzzle|yapboz|tablet(?:ler|leri)?|bilgisayar(?:lar|lari|i)?|laptop|yazici|projeksiyon|teknolojik ekipman|canta(?:lar|lari|si)?|giyim|mont(?:lar|u)?|ayakkabi(?:lar|lari|si)?|bot(?:lar|u)?|tisort(?:ler|u)?|atki|bere|bayrak(?:lar|lari)?|bayragi|flama(?:lar|si)?|plaket(?:ler|i)?|hatira(?:lik)?|kupa(?:lar|si)?|madalya(?:lar|si)?|cicek(?:ler|leri)?|cicegi|buket(?:i|ler)?)\b/]
 ];
 function izGiftCategories(description){
  const t=searchKey(description);
- if(!t||/^(?:evet|var|hediye(?: verildi| edildi)?|belirtilmedi|belirtilmemis|bilinmiyor|yok|bulunmamaktadir|[-—.]+)[.! ]*$/.test(t))return ['Türü belirtilmemiş'];
+ if(!t||/^(?:evet|var|hediye(?: verildi| edildi)?|(?:turu |hediye turu )?belirtilmedi|(?:turu |hediye turu )?belirtilmemis|bilinmiyor|yok|bulunmamaktadir|[-—.]+)[.! ]*$/.test(t))return ['Belirtilmemiş'];
  const names=izGiftTypes.filter(([,pattern])=>pattern.test(t)).map(([name])=>name);
- return names.length?names:['Diğer / sınıflandırılmamış'];
+ return names.length?names:['Diğer'];
 }
 function izBuildGiftGroups(schools,period){
- const groups=new Map(),schoolIds=new Set();let visitCount=0;
+ const groups=new Map(izGiftCategoryOrder.map(name=>[name,{name,schools:new Map(),visitCount:0}])),schoolIds=new Set();let visitCount=0;
  for(const school of schools){
   for(const v of aVisitRecords(school.code,period)){
    if(v.giftGiven!==true)continue;
@@ -2219,7 +2219,7 @@ function izBuildGiftGroups(schools,period){
    }
   }
  }
- return {schoolCount:schoolIds.size,visitCount,groups:[...groups.values()].sort((a,b)=>b.schools.size-a.schools.size||a.name.localeCompare(b.name,'tr'))};
+ return {schoolCount:schoolIds.size,visitCount,groups:[...groups.values()]};
 }
 function izClearGiftAnalysis(){
  const panel=$('izGiftPanel');if(!panel)return;
@@ -2234,6 +2234,7 @@ function izRenderGiftDetail(){
  $('izGiftBars').querySelectorAll('button[data-gift-index]').forEach(b=>b.setAttribute('aria-expanded',String(izGiftGroups[Number(b.dataset.giftIndex)]===selection)));
  detail.hidden=!selection;
  if(!selection){detail.replaceChildren();return;}
+ if(!selection.schools.size){detail.innerHTML='<h4>'+esc(selection.name)+'</h4><div class="analysisEmpty">Seçilen kapsamda bu türde hediye kaydı bulunmuyor.</div>';return;}
  const rows=[...selection.schools.values()].sort((a,b)=>a.school.district.localeCompare(b.school.district,'tr')||a.school.name.localeCompare(b.school.name,'tr'));
  detail.innerHTML='<h4>'+esc(selection.name)+' · '+rows.length.toLocaleString('tr-TR')+' kurum</h4><div class="analysisTableWrap iz-gift-details-wrap"><table><thead><tr><th>Kurum</th><th>İlçe</th><th>Ziyaret sayısı</th><th>Ziyaret tarihi</th><th>Hediye açıklaması</th></tr></thead><tbody>'+rows.map(({school,visits})=>{
   const ordered=visits.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
