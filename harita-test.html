@@ -324,7 +324,19 @@ body.superadmin-map-tools #roadStyle{display:inline-block!important}
 @media(max-width:420px){#shade #modalBody{background-size:100% 80px,100% 100%;padding-bottom:68px}}
 </style>
 <style>
-#shade #mSubtitle{font-size:14px!important} header.top,.analysisTop{background:linear-gradient(110deg,#e7eff7,#fff 55%,#f5e8d6);color:#17385e;border-bottom:2px solid #e58a2c} header.top h1,.analysisTop h2{color:#17385e;font-family:Palatino Linotype,Georgia,serif} header.top small,.analysisTop div{color:#52677e!important} header.top button,.analysisTop button{background:#17385e;color:white} .analysisMain,.main{background:linear-gradient(145deg,#edf4fa,#fff 55%,#faf5ed)} .analysisKpi,.stats .stat{border-top:3px solid #e58a2c;background:#edf4fa} .analysisPanel h3{color:#17385e} #izTabs{display:flex;gap:5px;overflow:auto;background:#17385e;padding:8px;border-radius:8px;margin-bottom:12px} #izTabs button{flex:1;white-space:nowrap;background:#23476d;color:white;border:0;border-bottom:3px solid transparent;padding:10px 8px} #izTabs button[aria-selected=true]{background:#f5eee4;color:#17385e;border-bottom-color:#e58a2c} .analysisPanel.iz-tab-off,.analysisSummary.iz-tab-off{display:none} #locationAuditPanel[hidden],#locationAuditPanel.iz-tab-off{display:none!important} #locationAuditPanel p.subtle{margin:0 0 12px} .analysisTableWrap th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left} #analysisDetailTable table{min-width:1050px} #analysisDetailTable td{white-space:normal;min-width:90px} #analysisDetailTable td:first-child{min-width:190px} @media print{#izTabs{display:none!important} body:not(.analysis-print-selected) .analysisPanel.iz-tab-off{display:block!important} .analysisSummary.iz-tab-off{display:grid!important}}
+#shade #mSubtitle{font-size:14px!important} header.top,.analysisTop{background:linear-gradient(110deg,#e7eff7,#fff 55%,#f5e8d6);color:#17385e;border-bottom:2px solid #e58a2c} header.top h1,.analysisTop h2{color:#17385e;font-family:Palatino Linotype,Georgia,serif} header.top small,.analysisTop div{color:#52677e!important} header.top button,.analysisTop button{background:#17385e;color:white} .analysisMain,.main{background:linear-gradient(145deg,#edf4fa,#fff 55%,#faf5ed)} .analysisKpi,.stats .stat{border-top:3px solid #e58a2c;background:#edf4fa} .analysisPanel h3{color:#17385e} #izTabs{display:flex;gap:5px;overflow:auto;background:#17385e;padding:8px;border-radius:8px;margin-bottom:12px} #izTabs button{flex:1;white-space:nowrap;background:#23476d;color:white;border:0;border-bottom:3px solid transparent;padding:10px 8px} #izTabs button[aria-selected=true]{background:#f5eee4;color:#17385e;border-bottom-color:#e58a2c} .analysisPanel.iz-tab-off,.analysisSummary.iz-tab-off{display:none} #locationAuditPanel[hidden],#locationAuditPanel.iz-tab-off,#izGiftPanel[hidden],#izGiftPanel.iz-tab-off,#izGiftDetail[hidden]{display:none!important}
+.iz-gift-summary{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 18px}
+.iz-gift-stat{flex:1 1 170px;min-width:0;background:#eef4f9;border:1px solid #dce6ef;border-top:3px solid #e49a35;border-radius:9px;padding:12px 15px;color:#17385e}
+.iz-gift-stat small{display:block;font-size:12px;color:#536a7f}.iz-gift-stat strong{display:block;margin-top:4px;font-size:24px;font-variant-numeric:tabular-nums}
+.iz-gift-bars{display:grid;gap:7px}
+.iz-gift-bar{display:grid;grid-template-columns:minmax(124px,230px) minmax(20px,1fr) minmax(100px,140px);align-items:center;gap:14px;width:100%;padding:10px 12px;background:#fff;border:1px solid transparent;border-radius:8px;color:#17385e;font:inherit;text-align:left;cursor:pointer}
+.iz-gift-bar:hover,.iz-gift-bar[aria-expanded=true]{background:#eef4f9;border-color:#cddbe9}.iz-gift-bar:focus-visible{outline:2px solid #1e567f;outline-offset:2px}
+.iz-gift-label{font-size:13px;font-weight:650;overflow-wrap:anywhere}.iz-gift-track{height:22px;display:block;border-radius:5px;background:#e9eff5;overflow:hidden}.iz-gift-fill{height:100%;display:block;background:#5384a8;border-radius:5px;min-width:2px}
+.iz-gift-bar[aria-expanded=true] .iz-gift-fill{background:#17466b}.iz-gift-count{text-align:right;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.iz-gift-count small{display:block;font-size:11px;font-weight:400;color:#607489}
+#izGiftDetail{margin:18px 0 0;padding-top:14px;border-top:1px solid #dce5ee}#izGiftDetail h4{font-size:15px;color:#17385e;margin:0 0 12px}#izGiftDetail td{white-space:normal;vertical-align:top;overflow-wrap:anywhere}#izGiftDetail td:last-child{max-width:360px}.analysisPanel p.iz-gift-note{margin:14px 0 0;font-size:11px}
+@media(max-width:620px){.iz-gift-bar{grid-template-columns:minmax(0,1fr) 92px;gap:6px;padding:8px}.iz-gift-track{grid-column:1/-1;grid-row:2;height:15px}.iz-gift-count{grid-column:2;grid-row:1}.iz-gift-label{grid-column:1;grid-row:1}.iz-gift-summary{gap:8px}}
+@media print{.iz-gift-bar,.iz-gift-fill,.iz-gift-stat{-webkit-print-color-adjust:exact;print-color-adjust:exact}.iz-gift-bar{break-inside:avoid}.iz-gift-details-wrap{max-height:none!important;overflow:visible!important}}
+ #locationAuditPanel p.subtle{margin:0 0 12px} .analysisTableWrap th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left} #analysisDetailTable table{min-width:1050px} #analysisDetailTable td{white-space:normal;min-width:90px} #analysisDetailTable td:first-child{min-width:190px} @media print{#izTabs{display:none!important} body:not(.analysis-print-selected) .analysisPanel.iz-tab-off{display:block!important} .analysisSummary.iz-tab-off{display:grid!important}}
 </style><style>
 /* V12: only header and analysis presentation */
 header.top,.analysisTop{background:#f5f8fb;color:#17385e;border-bottom:1px solid #dce5ee}
@@ -528,6 +540,13 @@ header.top .hcontrols .iz-logout-btn:not(:disabled):hover,.analysisTop .hcontrol
    <section class="analysisPanel iz-month-panel"><h3>Aylara göre ziyaretler</h3><p>Seçili dönemde gerçekleşen ziyaret kayıtlarının aylık dağılımı.</p><div id="analysisMonthBars"></div></section>
    <section class="analysisPanel analysisWide iz-visited-panel"><h3>Ziyaret edilen kurumlar <span id="analysisVisitedCount" class="analysisListCount"></span></h3><p>Seçilen dönemde en az bir kez ziyaret edilmiş kurumlar. Tekrar ziyaret sayıları ayrı gösterilir.</p><div class="analysisReportActions"><button type="button" hidden data-report-csv="visited">↓ Excel indir</button><button type="button" hidden data-report-pdf="visited">↓ PDF olarak kaydet</button></div><div id="analysisVisitedTable" class="analysisTableWrap"></div></section>
    <section class="analysisPanel analysisWide"><h3>Ziyaret kayıtları · tarih ve ayrıntılar</h3><p>Her ziyaret ayrı satırda listelenir. Yöneticiye özel açıklamalar sadece yetkili girişinde gösterilir.</p><div class="analysisReportActions"><button type="button" hidden data-report-csv="details">↓ Excel indir</button><button type="button" hidden data-report-pdf="details">↓ PDF olarak kaydet</button></div><div id="analysisDetailTable" class="analysisTableWrap"></div></section>
+   <section class="analysisPanel analysisWide iz-tab-off" id="izGiftPanel" hidden>
+    <h3>Hediye analizi</h3><p>Hediye türüne göre ulaşılan kurum sayısı. Kurum listesini görmek için ilgili çubuğa tıklayın.</p>
+    <div id="izGiftSummary" class="iz-gift-summary"></div>
+    <div id="izGiftBars" class="iz-gift-bars"></div>
+    <div id="izGiftDetail" hidden aria-live="polite"></div>
+    <p class="iz-gift-note">Yalnızca hediye verildiği belirtilen ziyaretler sayılır. Türler hediye açıklamasındaki ifadelerden gruplandırılır; bir kurum birden fazla türde yer alabilir. Fiziksel hediye adedi kaydedilmediği için tekil kurum ve ziyaret kaydı sayıları gösterilir.</p>
+   </section>
    <section class="analysisPanel analysisWide"><h3>Henüz ziyaret edilmeyen kurumlar <span id="analysisPendingCount" class="analysisListCount"></span></h3><p>Seçilen dönemde ziyaret kaydı bulunmayan kurumlar. İlçe filtresi uygulanır.</p><div class="analysisReportActions"><button type="button" hidden data-report-csv="pending">↓ Excel indir</button><button type="button" hidden data-report-pdf="pending">↓ PDF olarak kaydet</button></div><div id="analysisPendingTable" class="analysisTableWrap"></div></section>
     <section class="analysisPanel analysisWide" id="izGroupPanel"><h3>Kurum türü ve genel müdürlük dağılımı</h3><div class="analysisTableWrap" id="izGroupTable"></div></section><section class="analysisPanel analysisWide" id="izEducationPanel"><h3>Eğitim istatistikleri · güncel veriler</h3><div class="analysisTableWrap" id="izEducationTable"></div></section><section class="analysisPanel analysisWide" id="izBoardPanel"><h3>Pansiyon analizi · güncel veriler</h3><div class="analysisTableWrap" id="izBoardTable"></div></section>
    <section class="analysisPanel analysisWide iz-tab-off" id="locationAuditPanel" hidden><h3>Kontrol edilmesi gereken kurumlar <span id="izLocationAuditCount" class="subtle"></span></h3><p class="subtle">Konumu eksik veya ilçesiyle uyuşmayan kurumlar.</p><div class="analysisTableWrap" id="izLocationAuditTable"></div></section>
@@ -1295,6 +1314,7 @@ function showCloudStatus(text,kind=''){
 function updateAuthUI(){
  const yes=isManager();document.body.classList.toggle('superadmin-map-tools',canManageMapLayers());$('admin').checked=yes;
   const audit=$('locationAuditPanel');if(audit){audit.hidden=!canEditLocations();if(audit.hidden){$('izLocationAuditTable').replaceChildren();$('izLocationAuditCount').textContent='';}}
+ if(!yes)izClearGiftAnalysis();
  $('csv').hidden=!canDownloadAnalysis();
  $('izPrivateFilters').hidden=!yes;
  if(!yes){$('filterImportantNote').checked=false;$('filterProject').checked=false;$('filterProtocol').checked=false;}
@@ -2066,7 +2086,7 @@ startupCloud();
 
 const izTabNames=['Genel Bakış','İlçe Analizi','Zamansal Analiz','Kurum Analizi','Ziyaret Edilmeyenler','Eğitim İstatistikleri','Pansiyon Analizi','Raporlar'];
 let izTab=0;const izSort={};
-function izTabApply(){const groups=[['analysisVisitedTable','analysisDistrictBars','analysisMonthBars'],['analysisDistrictBars'],['analysisMonthBars','analysisDetailTable'],['analysisVisitedTable','izGroupTable','izLocationAuditTable'],['analysisPendingTable'],['izEducationTable'],['izBoardTable'],['analysisVisitedTable','analysisDetailTable','analysisPendingTable']];document.querySelectorAll('#analysisOverlay .analysisPanel').forEach(p=>{if(p.id==='locationAuditPanel'){p.hidden=!canEditLocations();if(p.hidden){$('izLocationAuditTable').replaceChildren();$('izLocationAuditCount').textContent='';}p.classList.toggle('iz-tab-off',p.hidden||izTab!==3);return;}p.classList.toggle('iz-tab-off',!groups[izTab].some(id=>p.id===id||p.querySelector('#'+id))&&!(izTab===5&&p.id==='izEducationPanel')&&!(izTab===6&&p.id==='izBoardPanel')&&!(izTab===3&&p.id==='izGroupPanel'));});document.querySelector('.analysisColumns').classList.toggle('iz-overview',izTab===0);document.querySelector('.analysisColumns').classList.toggle('iz-district-only',izTab===1);document.querySelector('.analysisColumns').classList.toggle('iz-time-only',izTab===2);document.querySelector('.analysisSummary').classList.toggle('iz-tab-off',izTab!==0);document.querySelectorAll('#izTabs button').forEach((b,i)=>b.setAttribute('aria-selected',String(i===izTab)));}
+function izTabApply(){const groups=[['analysisVisitedTable','analysisDistrictBars','analysisMonthBars'],['analysisDistrictBars'],['analysisMonthBars','analysisDetailTable'],['analysisVisitedTable','izGroupTable','izLocationAuditTable'],['analysisPendingTable'],['izEducationTable'],['izBoardTable'],['analysisVisitedTable','analysisDetailTable','izGiftPanel','analysisPendingTable']];document.querySelectorAll('#analysisOverlay .analysisPanel').forEach(p=>{if(p.id==='izGiftPanel'){if(!isManager())izClearGiftAnalysis();p.classList.toggle('iz-tab-off',!isManager()||izTab!==7);return;}if(p.id==='locationAuditPanel'){p.hidden=!canEditLocations();if(p.hidden){$('izLocationAuditTable').replaceChildren();$('izLocationAuditCount').textContent='';}p.classList.toggle('iz-tab-off',p.hidden||izTab!==3);return;}p.classList.toggle('iz-tab-off',!groups[izTab].some(id=>p.id===id||p.querySelector('#'+id))&&!(izTab===5&&p.id==='izEducationPanel')&&!(izTab===6&&p.id==='izBoardPanel')&&!(izTab===3&&p.id==='izGroupPanel'));});document.querySelector('.analysisColumns').classList.toggle('iz-overview',izTab===0);document.querySelector('.analysisColumns').classList.toggle('iz-district-only',izTab===1);document.querySelector('.analysisColumns').classList.toggle('iz-time-only',izTab===2);document.querySelector('.analysisSummary').classList.toggle('iz-tab-off',izTab!==0);document.querySelectorAll('#izTabs button').forEach((b,i)=>b.setAttribute('aria-selected',String(i===izTab)));}
 $('izTabs').innerHTML=izTabNames.map((n,i)=>'<button type="button" role="tab" data-iz-tab="'+i+'">'+n+'</button>').join('');$('izTabs').onclick=e=>{const b=e.target.closest('[data-iz-tab]');if(b){izTab=Number(b.dataset.izTab);izTabApply();}};
 function izTable(id,headers,rows){$(id).innerHTML='<table><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((x,i)=>'<td>'+(i===0&&x&&typeof x==='object'&&x.code!==undefined?analysisSchoolName(x):esc(x??'—'))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';}
 
@@ -2086,6 +2106,83 @@ function izCharts(d){
 }
 
 function izSortTables(){document.querySelectorAll('#analysisOverlay .analysisTableWrap[id] table').forEach(t=>{const id=t.parentElement.id;const hs=[...t.querySelectorAll('thead th')];const apply=()=>{const st=izSort[id];if(!st)return;const body=t.tBodies[0];const val=r=>r.cells[st.i]?.textContent.trim()||'';const key=x=>/^\d{2}\.\d{2}\.\d{4}$/.test(x)?x.split('.').reverse().join('-'):x;const cmp=(a,b)=>{a=key(a);b=key(b);return /^\d+(?:[.,]\d+)?%?$/.test(a)&&/^\d+(?:[.,]\d+)?%?$/.test(b)?parseFloat(a.replace(',','.'))-parseFloat(b.replace(',','.')):a.localeCompare(b,'tr',{numeric:true});};[...body.rows].sort((a,b)=>cmp(val(a),val(b))*st.dir).forEach(r=>body.append(r));hs.forEach((h,i)=>{h.setAttribute('aria-sort',i===st.i?(st.dir===1?'ascending':'descending'):'none');h.querySelector('button').textContent=h.dataset.label+' '+(i===st.i?(st.dir===1?'↑':'↓'):'↕');});};hs.forEach((h,i)=>{h.dataset.label=h.textContent;const b=document.createElement('button');b.type='button';b.textContent=h.dataset.label+' ↕';h.replaceChildren(b);b.onclick=()=>{izSort[id]={i,dir:izSort[id]?.i===i?-izSort[id].dir:1};apply();};});apply();});}
+// Gift reporting uses existing visit details; each category counts distinct institutions.
+var izGiftSelection=null,izGiftGroups=[];
+const izGiftTypes=[
+ ['Kitap',/\b(?:kitap(?:lar|lari|lara|larda|lardan|ta|tan|la)?|kitab(?:i|in|ina|inda|indan|imiz)|kitapcik(?:lar|lari)?|ansiklopedi(?:ler|si)?)\b/],
+ ['Kırtasiye',/\b(?:kirtasiye(?:si|ler)?|kalem(?:ler|leri|i)?|defter(?:ler|leri|i)?|boya(?:lar|lari|si)?|silgi(?:ler|si)?|pastel)\b/],
+ ['Spor malzemesi',/\b(?:spor malzeme(?:si|leri)?|top(?:u|lar|lari)?|futbol|basketbol|voleybol|badminton|raket(?:ler|i|leri)?|spor seti)\b/],
+ ['Oyuncak',/\b(?:oyuncak(?:lar|lari)?|pelus(?: oyuncak)?|bebek(?:ler|leri)?)\b/],
+ ['Akıl ve zekâ oyunları',/\b(?:akil ve zeka|zeka oyun(?:u|lari)?|akil oyun(?:u|lari)?|satranc|mangala|puzzle|yapboz)\b/],
+ ['Teknolojik ekipman',/\b(?:tablet(?:ler|leri)?|bilgisayar(?:lar|lari|i)?|laptop|yazici|projeksiyon|teknolojik ekipman)\b/],
+ ['Çanta',/\b(?:canta(?:lar|lari|si)?)\b/],
+ ['Giyim ve ayakkabı',/\b(?:giyim|mont(?:lar|u)?|ayakkabi(?:lar|lari|si)?|bot(?:lar|u)?|tisort(?:ler|u)?|forma(?:lar|lari|si)?|atki|bere)\b/],
+ ['Bayrak',/\b(?:bayrak(?:lar|lari)?|bayragi|flama(?:lar|si)?)\b/],
+ ['Plaket ve hatıra',/\b(?:plaket(?:ler|i)?|hatira(?:lik)?|kupa(?:lar|si)?|madalya(?:lar|si)?)\b/],
+ ['Çiçek',/\b(?:cicek(?:ler|leri)?|cicegi|buket(?:i|ler)?)\b/],
+ ['Gıda ve ikram',/\b(?:gida|ikram(?:lar|i)?|cikolata(?:lar|si)?|seker(?:ler|i)?|biskuvi|meyve)\b/]
+];
+function izGiftCategories(description){
+ const t=searchKey(description);
+ if(!t||/^(?:evet|var|hediye(?: verildi| edildi)?|belirtilmedi|belirtilmemis|bilinmiyor|yok|bulunmamaktadir|[-—.]+)[.! ]*$/.test(t))return ['Türü belirtilmemiş'];
+ const names=izGiftTypes.filter(([,pattern])=>pattern.test(t)).map(([name])=>name);
+ return names.length?names:['Diğer / sınıflandırılmamış'];
+}
+function izBuildGiftGroups(schools,period){
+ const groups=new Map(),schoolIds=new Set();let visitCount=0;
+ for(const school of schools){
+  for(const v of aVisitRecords(school.code,period)){
+   if(v.giftGiven!==true)continue;
+   schoolIds.add(String(school.code));visitCount++;
+   for(const name of izGiftCategories(v.giftDescription)){
+    if(!groups.has(name))groups.set(name,{name,schools:new Map(),visitCount:0});
+    const group=groups.get(name),code=String(school.code);
+    if(!group.schools.has(code))group.schools.set(code,{school,visits:[]});
+    group.schools.get(code).visits.push(v);group.visitCount++;
+   }
+  }
+ }
+ return {schoolCount:schoolIds.size,visitCount,groups:[...groups.values()].sort((a,b)=>b.schools.size-a.schools.size||a.name.localeCompare(b.name,'tr'))};
+}
+function izClearGiftAnalysis(){
+ const panel=$('izGiftPanel');if(!panel)return;
+ panel.hidden=true;izGiftGroups=[];izGiftSelection=null;
+ $('izGiftSummary').replaceChildren();$('izGiftBars').replaceChildren();
+ $('izGiftDetail').hidden=true;$('izGiftDetail').replaceChildren();
+}
+function izRenderGiftDetail(){
+ const detail=$('izGiftDetail');
+ if(!isManager()){izClearGiftAnalysis();return;}
+ const selection=izGiftGroups.find(g=>g.name===izGiftSelection);
+ $('izGiftBars').querySelectorAll('button[data-gift-index]').forEach(b=>b.setAttribute('aria-expanded',String(izGiftGroups[Number(b.dataset.giftIndex)]===selection)));
+ detail.hidden=!selection;
+ if(!selection){detail.replaceChildren();return;}
+ const rows=[...selection.schools.values()].sort((a,b)=>a.school.district.localeCompare(b.school.district,'tr')||a.school.name.localeCompare(b.school.name,'tr'));
+ detail.innerHTML='<h4>'+esc(selection.name)+' · '+rows.length.toLocaleString('tr-TR')+' kurum</h4><div class="analysisTableWrap iz-gift-details-wrap"><table><thead><tr><th>Kurum</th><th>İlçe</th><th>Ziyaret sayısı</th><th>Ziyaret tarihi</th><th>Hediye açıklaması</th></tr></thead><tbody>'+rows.map(({school,visits})=>{
+  const ordered=visits.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const date=v=>/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')?v.date.split('-').reverse().join('.'):String(v.date||'—');
+  return '<tr><td>'+analysisSchoolName(school,true)+'</td><td>'+esc(school.district)+'</td><td>'+visits.length+'</td><td>'+ordered.map(v=>esc(date(v))).join('<br>')+'</td><td>'+ordered.map(v=>esc(v.giftDescription||'Belirtilmemiş')).join('<br>')+'</td></tr>';
+ }).join('')+'</tbody></table></div>';
+}
+function izDrawGiftAnalysis(d){
+ if(!isManager()){izClearGiftAnalysis();return;}
+ $('izGiftPanel').hidden=false;
+ if(cloud.enabled&&!cloud.dataReady){
+  izGiftGroups=[];izGiftSelection=null;$('izGiftSummary').replaceChildren();$('izGiftBars').innerHTML='<div class="analysisEmpty">Ziyaret kayıtları yükleniyor…</div>';izRenderGiftDetail();return;
+ }
+ const data=izBuildGiftGroups(d.list,d.period);izGiftGroups=data.groups;
+ if(!izGiftGroups.some(g=>g.name===izGiftSelection))izGiftSelection=null;
+ $('izGiftSummary').innerHTML=[['Hediye götürülen kurum',data.schoolCount],['Hediye verilen ziyaret kaydı',data.visitCount]].map(([label,n])=>'<div class="iz-gift-stat"><small>'+esc(label)+'</small><strong>'+n.toLocaleString('tr-TR')+'</strong></div>').join('');
+ const max=Math.max(1,...izGiftGroups.map(g=>g.schools.size));
+ $('izGiftBars').innerHTML=izGiftGroups.map((g,i)=>'<button type="button" class="iz-gift-bar" data-gift-index="'+i+'" aria-controls="izGiftDetail" aria-expanded="false"><span class="iz-gift-label">'+esc(g.name)+'</span><span class="iz-gift-track" aria-hidden="true"><span class="iz-gift-fill" style="width:'+(100*g.schools.size/max).toFixed(2)+'%"></span></span><span class="iz-gift-count">'+g.schools.size.toLocaleString('tr-TR')+' kurum<small>'+g.visitCount.toLocaleString('tr-TR')+' ziyaret</small></span></button>').join('')||'<div class="analysisEmpty">Seçilen kapsamda hediye kaydı bulunmuyor.</div>';
+ izRenderGiftDetail();
+}
+$('izGiftBars').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-gift-index]');if(!b||!isManager())return;
+ const g=izGiftGroups[Number(b.dataset.giftIndex)];if(!g)return;
+ izGiftSelection=izGiftSelection===g.name?null:g.name;izRenderGiftDetail();
+ if(izGiftSelection)$('izGiftDetail').scrollIntoView({block:'nearest',behavior:'smooth'});
+});
 function izDrawLocationAudit(list){
  const panel=$('locationAuditPanel'),table=$('izLocationAuditTable'),count=$('izLocationAuditCount');
  panel.hidden=!canEditLocations();
@@ -2096,7 +2193,7 @@ function izDrawLocationAudit(list){
  if(!rows.length){table.textContent='Filtreye göre kontrol edilmesi gereken kurum bulunmuyor.';return;}
  table.innerHTML='<table><thead><tr><th>Kurum</th><th>İlçe</th><th>Tür</th><th>Konum durumu</th><th>Konum bilgisi</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+analysisSchoolName(r,true)+'</td><td>'+esc(r.district)+'</td><td>'+esc(r.type)+'</td><td>'+esc(locationLabel(r))+'</td><td>'+esc(r.locationText||'—')+'</td></tr>').join('')+'</tbody></table>';
 }
-const izOldDraw=analysisDraw;analysisDraw=function(){for(const [id,key] of [['izAnalysisType','type'],['izAnalysisGm','gm']]){const el=$(id),old=el.value;el.innerHTML='<option value="all">Tümü</option>'+[...new Set(BASE.map(s=>s[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr')).map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');el.value=[...el.options].some(o=>o.value===old)?old:'all';}izOldDraw();const d=analysisData();const groups=new Map();for(const s of d.list){const k=JSON.stringify([s.type,s.gm]);const a=groups.get(k)||[s.type,s.gm,0,0];a[2]++;if(aVisitRecords(s.code,d.period).length)a[3]++;groups.set(k,a);}izTable('izGroupTable',['Kurum türü','Genel müdürlük','Kurum','Ziyaret edilen'],[...groups.values()]);if(isManager()){const showBranches=d.list.some(s=>Number.isInteger(info(s).branchCount));izTable('izEducationTable',['Kurum','İlçe','Öğrenci','Öğretmen','Derslik',...(showBranches?['Şube']:[])],d.list.map(s=>{const r=info(s);return [r,r.district,r.studentCount,r.teacherCount,r.classroomCount,...(showBranches?[r.branchCount]:[])];}));izTable('izBoardTable',['Kurum','İlçe','Kapasite','Yatılı','Boş kapasite','Doluluk'],d.list.filter(s=>s.boarding==='1').map(s=>{const b=boardingRows.get(String(s.code));if(!b)return [s,s.district,null,null,null,null];const c=b.male_capacity+b.female_capacity,n=b.male_free+b.female_free+b.male_paid+b.female_paid;return [s,s.district,c,n,c-n,c?(100*n/c).toFixed(1)+'%':null];}));}else{$('izEducationTable').textContent='Sayısal veriler yalnızca yetkili yöneticilere açıktır.';izTable('izBoardTable',['Kurum','İlçe','Pansiyon türü'],d.list.filter(s=>s.boarding==='1').map(s=>[s,s.district,s.boardingType]));}izDrawLocationAudit(d.list);izCharts(d);izSortTables();izTabApply();};
+const izOldDraw=analysisDraw;analysisDraw=function(){for(const [id,key] of [['izAnalysisType','type'],['izAnalysisGm','gm']]){const el=$(id),old=el.value;el.innerHTML='<option value="all">Tümü</option>'+[...new Set(BASE.map(s=>s[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr')).map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');el.value=[...el.options].some(o=>o.value===old)?old:'all';}izOldDraw();const d=analysisData();const groups=new Map();for(const s of d.list){const k=JSON.stringify([s.type,s.gm]);const a=groups.get(k)||[s.type,s.gm,0,0];a[2]++;if(aVisitRecords(s.code,d.period).length)a[3]++;groups.set(k,a);}izTable('izGroupTable',['Kurum türü','Genel müdürlük','Kurum','Ziyaret edilen'],[...groups.values()]);if(isManager()){const showBranches=d.list.some(s=>Number.isInteger(info(s).branchCount));izTable('izEducationTable',['Kurum','İlçe','Öğrenci','Öğretmen','Derslik',...(showBranches?['Şube']:[])],d.list.map(s=>{const r=info(s);return [r,r.district,r.studentCount,r.teacherCount,r.classroomCount,...(showBranches?[r.branchCount]:[])];}));izTable('izBoardTable',['Kurum','İlçe','Kapasite','Yatılı','Boş kapasite','Doluluk'],d.list.filter(s=>s.boarding==='1').map(s=>{const b=boardingRows.get(String(s.code));if(!b)return [s,s.district,null,null,null,null];const c=b.male_capacity+b.female_capacity,n=b.male_free+b.female_free+b.male_paid+b.female_paid;return [s,s.district,c,n,c-n,c?(100*n/c).toFixed(1)+'%':null];}));}else{$('izEducationTable').textContent='Sayısal veriler yalnızca yetkili yöneticilere açıktır.';izTable('izBoardTable',['Kurum','İlçe','Pansiyon türü'],d.list.filter(s=>s.boarding==='1').map(s=>[s,s.district,s.boardingType]));}izDrawLocationAudit(d.list);izDrawGiftAnalysis(d);izCharts(d);izSortTables();izTabApply();};
 for(const id of ['izAnalysisType','izAnalysisGm','izAnalysisOwnership','izAnalysisStart','izAnalysisEnd'])$(id).addEventListener('change',()=>analysisDraw());izTabApply();
 document.querySelectorAll('header .logo').forEach(el=>{el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Ana sayfaya dön');const home=()=>{if($('analysisOverlay').classList.contains('open'))$('analysisCloseBtn').click();};el.addEventListener('click',home);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();home();}});});
 </script></body></html>
