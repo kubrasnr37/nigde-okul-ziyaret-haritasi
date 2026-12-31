@@ -2217,20 +2217,23 @@ function izCharts(d){
 function izSortTables(){document.querySelectorAll('#analysisOverlay .analysisTableWrap[id] table').forEach(t=>{const id=t.parentElement.id;const hs=[...t.querySelectorAll('thead th')];const apply=()=>{const st=izSort[id];if(!st)return;const body=t.tBodies[0];const val=r=>r.cells[st.i]?.textContent.trim()||'';const key=x=>/^\d{2}\.\d{2}\.\d{4}$/.test(x)?x.split('.').reverse().join('-'):x;const cmp=(a,b)=>{a=key(a);b=key(b);return /^\d+(?:[.,]\d+)?%?$/.test(a)&&/^\d+(?:[.,]\d+)?%?$/.test(b)?parseFloat(a.replace(',','.'))-parseFloat(b.replace(',','.')):a.localeCompare(b,'tr',{numeric:true});};[...body.rows].sort((a,b)=>cmp(val(a),val(b))*st.dir).forEach(r=>body.append(r));hs.forEach((h,i)=>{h.setAttribute('aria-sort',i===st.i?(st.dir===1?'ascending':'descending'):'none');h.querySelector('button').textContent=h.dataset.label+' '+(i===st.i?(st.dir===1?'↑':'↓'):'↕');});};hs.forEach((h,i)=>{h.dataset.label=h.textContent;const b=document.createElement('button');b.type='button';b.textContent=h.dataset.label+' ↕';h.replaceChildren(b);b.onclick=()=>{izSort[id]={i,dir:izSort[id]?.i===i?-izSort[id].dir:1};apply();};});apply();});}
 // Gift reporting uses existing visit details; each category counts distinct institutions.
 var izGiftSelection=null,izGiftGroups=[];
-const izGiftCategoryOrder=['Kitap / Kırtasiye','Spor malzemeleri','Gıda / İkram','Diğer','Belirtilmemiş'];
+const izGiftCategoryOrder=['Kitap / Kırtasiye','Spor malzemeleri','Giyim','Gıda / İkram','Diğer','Belirtilmemiş'];
 // Hediye açıklamaları, eski ve yeni ziyaretlerde aynı kurallarla sınıflandırılır.
 const izGiftTypes=[
  ['Kitap / Kırtasiye',/\b(?:kitap\w*|kitab\w*|ansiklopedi\w*|kirtasiye\w*|kalem\w*|defter\w*|boya\w*|silgi\w*|pastel\w*|okul malzeme\w*|okuma set\w*|hikaye set\w*|roman\w*|kucuk pasa)\b/],
- ['Spor malzemeleri',/\b(?:spor[\s/-]+(?:malzeme\w*|paket\w*|set\w*|ekipman\w*|donanim\w*|alet\w*|arac\w*(?:\s+(?:ve\s+)?gerec\w*)?|gerec\w*|materyal\w*|kiyafet\w*|giyim\w*|ayakkabi\w*|canta\w*|desteg\w*|destek\w*|hediye\w*|cantasi)|top(?:u|lar\w*|un\w*|a|ta|tan|la)?|futbol\w*|basketbol\w*|voleybol\w*|hentbol\w*|badminton\w*|tenis\w*|raket\w*|forma(?:lar\w*|si\w*|yi|ya|nin|da|dan)?|esofman\w*|krampon\w*|atlama ip\w*|antrenman (?:set\w*|malzeme\w*|yele\w*|koni\w*)|masa tenisi|pilates\w*)\b/],
+ ['Spor malzemeleri',/\b(?:spor[\s/-]+(?:malzeme\w*|paket\w*|set\w*|ekipman\w*|donanim\w*|alet\w*|arac\w*(?:\s+(?:ve\s+)?gerec\w*)?|gerec\w*|materyal\w*|canta\w*|desteg\w*|destek\w*|hediye\w*)|top(?:u|lar\w*|un\w*|a|ta|tan|la)?|futbol\w*|basketbol\w*|voleybol\w*|hentbol\w*|badminton\w*|tenis\w*|raket\w*|atlama ip\w*|antrenman (?:set\w*|malzeme\w*|koni\w*)|masa tenisi|pilates\w*)\b/],
+ ['Giyim',/\b(?:giyim\w*|kiyafet\w*|esofman\w*|forma(?:lar\w*|si\w*|yi|ya|nin|da|dan|mi|miz)?|mont(?:lar\w*|u\w*|a|ta|tan|la)?|ayakkabi\w*|krampon\w*|bot(?:lar\w*|u\w*|a|ta|tan|la)?|tisort\w*|atki\w*|bere(?:ler\w*|si\w*|yi|ye)?|pantolon\w*|kazak\w*|gomlek\w*|ceket\w*|kaban\w*|palto\w*|corap\w*|eldiven\w*|sweatshirt\w*|sort\w*|yelek\w*|yeleg\w*|polar\w*|elbise\w*|etek\w*|tulum\w*|giysi\w*|sapka\w*|cizme\w*)\b/],
  ['Gıda / İkram',/\b(?:gida\w*|ikram\w*|cikolata\w*|seker\w*|biskuvi\w*|meyve\w*|pasta\w*|kek\w*|kurabiye\w*|simit\w*|pogaca\w*|tatli\w*|lokum\w*|sut|kumanya\w*|sandvic\w*|yemek\w*)\b/],
- ['Diğer',/\b(?:oyuncak\w*|pelus\w*|bebek\w*|akil ve zeka|zeka oyun\w*|akil oyun\w*|satranc\w*|mangala\w*|puzzle\w*|yapboz\w*|tablet\w*|bilgisayar\w*|laptop\w*|yazici\w*|projeksiyon\w*|teknolojik ekipman\w*|canta\w*|giyim\w*|mont\w*|ayakkabi\w*|bot\w*|tisort\w*|atki\w*|bere\w*|bayrak\w*|bayrag\w*|flama\w*|plaket\w*|hatira\w*|kupa\w*|madalya\w*|cicek\w*|ciceg\w*|buket\w*)\b/]
+ ['Diğer',/\b(?:oyuncak\w*|pelus\w*|bebek\w*|akil ve zeka|zeka oyun\w*|akil oyun\w*|satranc\w*|mangala\w*|puzzle\w*|yapboz\w*|tablet\w*|bilgisayar\w*|laptop\w*|yazici\w*|projeksiyon\w*|teknolojik ekipman\w*|canta\w*|bayrak\w*|bayrag\w*|flama\w*|plaket\w*|hatira\w*|kupa\w*|madalya\w*|cicek\w*|ciceg\w*|buket\w*)\b/]
 ];
 function izGiftCategories(description){
  const t=searchKey(description).replace(/[‐‑‒–—]/g,'-');
  if(!t||/^(?:evet|var|(?:cesitli )?hediye(?:ler)?(?: verildi| edildi| takdim edildi| dagitildi)?|(?:hediye )?(?:turu |aciklamasi )?(?:belirtilmedi|belirtilmemis|bilinmiyor)|yok|bulunmamaktadir|[-.]+)[.! ]*$/.test(t))return ['Belirtilmemiş'];
  const names=izGiftTypes.filter(([name,pattern])=>{
-  // Spor çantası ve spor ayakkabısı, tek başına "Diğer" sayılmasın.
-  const input=name==='Diğer'?t.replace(/\bspor[\s/-]+(?:canta|ayakkabi|giyim|kiyafet)\w*/g,' '):t;
+  // Spor kıyafeti yalnız Giyim'de; bağımsız spor ekipmanı varsa her iki türde.
+  const input=name==='Spor malzemeleri'
+   ? t.replace(/\b(?:spor|futbol|basketbol|voleybol|hentbol|badminton|tenis|antrenman|pilates)[\s/-]+(?:takim[\s/-]+)?(?:esofman\w*|forma\w*|ayakkabi\w*|kiyafet\w*|giyim\w*|giysi\w*|tisort\w*|sort\w*|yelek\w*|yeleg\w*|corap\w*|krampon\w*|mont\w*|ceket\w*)\b/g,' ')
+   : name==='Diğer'?t.replace(/\bspor[\s/-]+canta\w*/g,' '):t;
   return pattern.test(input);
  }).map(([name])=>name);
  if(names.length)return names;
